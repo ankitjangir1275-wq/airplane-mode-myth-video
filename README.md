@@ -34,6 +34,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 
 - `airplane-mode-short.mp4`: source in the repo root.
 - `plane-door/plane-door-short.mp4`: "Udte plane ka darwaza khol diya toh?", source in `plane-door/`. Build with `cd plane-door && ./build.sh`.
+- `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
 
 ## Brand
