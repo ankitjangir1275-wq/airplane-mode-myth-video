@@ -38,4 +38,4 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 
 ## Brand
 
-`brand/`: Dimaagzilla logo, wordmark and YouTube banner. Rebuild with `node brand/make.js`. `logo/` and `banner/` hold the earlier "The What If Show" versions.
+The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept.
