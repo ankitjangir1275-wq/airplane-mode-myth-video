@@ -1,0 +1,18 @@
+# Video style guide
+
+Every new short for the channel uses the same look, captions, characters, animation and sound as `airplane-mode-short.mp4`.
+
+- **Format:** 1080x1920, 30 fps, about 30-40 s. The script ends mid-sentence into the hook, and the last frame matches the first.
+- **Art:** flat 2D cartoon on canvas. Outline `#1d1b3a`; yellow `#ffcf33`, red `#ff4d4d`, green `#35c98a`, teal `#22b8c7`, cream `#fff4dc`; sunburst backgrounds.
+- **Characters:** reuse `face()`, `pilot()`, `phone()`, `minime()` in `scene.html`: big eyes, thick brows, simple mouths, sweat drops. Key objects get faces.
+- **Editing:** a new shot every 3-4 s, 0.3 s slide transitions, `pop()` for graphics, shake on dramatic beats.
+- **Captions:** Roman Hinglish, uppercase Lilita One, white with thick outline, 1-4 words at a time, current word yellow (red for key words), centred at y=1500.
+- **Voice:** ElevenLabs `eleven_v4`, "Abhinav - Hindi Storyteller" (`CN4msnMKzFPXMXxNFGVA`), text in Devanagari, one take. Its word timings drive `CAP` and `SC`.
+- **Sound:** `audio.py`: 16-bar looping music bed ducked under the voice, whoosh on each cut, pops on graphics, topic effects. About -14 LUFS.
+
+## New video
+
+1. Put it in its own folder with copies of `scene.html`, `render.js`, `audio.py`, `build.sh` and the font.
+2. Generate the voice, then set the duration (`D` in `scene.html` and `audio.py`, the frame count `N` in `render.js`, `-t` in `build.sh`).
+3. Update `CAP` and `SC`, write the new scenes, and place the effects.
+4. Check stills with `node render.js test <seconds>`, compare the first and last frames, then run `./build.sh`.
