@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+.env*
+# build intermediates
+build/
+part*.mp4
+l.txt
+mix.wav
+t/
+sheet.jpg
+seam.jpg

@@ -1,1 +1,31 @@
 # airplane-mode-myth-video
+
+Hinglish animated short (1080x1920, 30 fps, 33.4 s, seamless loop): does a plane crash if you don't turn on Airplane Mode?
+
+**Finished video:** [`airplane-mode-short.mp4`](airplane-mode-short.mp4)
+
+## Files
+
+| File | What it is |
+|---|---|
+| `scene.html` | All artwork, animation, scene timings (`SC`) and word-synced captions (`CAP`), drawn on a canvas |
+| `render.js` | Renders frames with Playwright/Chromium |
+| `audio.py` | Synthesizes the music and sound effects, and mixes them with the voice |
+| `voice.mp3` | Hindi voiceover (ElevenLabs, model `eleven_v4`, library voice "Abhinav - Hindi Storyteller") |
+| `fonts/` | Lilita One, SIL Open Font License (`fonts/OFL.txt`) |
+| `build.sh` | Runs everything and writes the MP4 |
+
+## Build
+
+Needs Node with `playwright` (and its Chromium), Python 3 with `numpy`, and `ffmpeg`.
+
+```sh
+./build.sh                                # full video
+node render.js test 0,5.2,20.3            # still frames at those seconds, in t/
+```
+
+If you replace `voice.mp3`, update the word times in `CAP` and the scene times in `SC` (`scene.html`), and the effect times in `audio.py`.
+
+## Voice licence
+
+The voiceover was made on a free ElevenLabs plan. Check their terms on commercial use and attribution before monetizing the video.
