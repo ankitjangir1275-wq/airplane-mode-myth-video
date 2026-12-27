@@ -29,3 +29,8 @@ If you replace `voice.mp3`, update the word times in `CAP` and the scene times i
 ## Voice licence
 
 The voiceover was made on a free ElevenLabs plan. Check their terms on commercial use and attribution before monetizing the video.
+
+## Videos
+
+- `airplane-mode-short.mp4`: source in the repo root.
+- `plane-door/plane-door-short.mp4`: "Udte plane ka darwaza khol diya toh?", source in `plane-door/`. Build with `cd plane-door && ./build.sh`.

@@ -1,0 +1,6 @@
+const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
+(async()=>{const m=process.argv[2],b=await chromium.launch();const mk=async()=>{const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/scene.html');await p.evaluate(()=>ready);return p};
+const grab=(p,t,q)=>p.evaluate(([t,q])=>{draw(t);return document.getElementById('c').toDataURL('image/jpeg',q)},[t,q]).then(s=>Buffer.from(s.split(',')[1],'base64'));
+if(m=='test'){const p=await mk();fs.mkdirSync('t',{recursive:true});for(const f of fs.readdirSync('t'))fs.unlinkSync('t/'+f);let i=0;for(const t of process.argv[3].split(','))fs.writeFileSync(`t/${String(i++).padStart(3,'0')}.jpg`,await grab(p,+t,.85))}
+else{const N=984,n=4;await Promise.all([...Array(n).keys()].map(async w=>{const a=Math.floor(N*w/n),z=Math.floor(N*(w+1)/n),p=await mk();const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-crf','15','-preset','veryfast','-pix_fmt','yuv420p','-threads','1',`part${w}.mp4`]);ff.stderr.on('data',d=>console.log(''+d));for(let i=a;i<z;i++){const d=await grab(p,i/30,.95);if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r))}))}
+await b.close()})();
