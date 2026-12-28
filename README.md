@@ -37,7 +37,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
 - `car-edit/car-edit.mp4`: 15 s day-to-night car edit cut from real footage (1080x1920, 60 fps). The raw clips are not in the repo: put them in `car-edit/clips/` as `day-sedan.mp4`, `day-suv.mp4` and `night-city.mp4`, then run `cd car-edit && ./build.sh` (also needs `opencv-python-headless` and `pillow`). Cuts are in `S` in `edit.py`; the original music is in `audio.py`.
-- `defender-edit/defender-edit.mp4`: 12 s dark cinematic car edit (1080x1920, 30 fps), cut on a 116 BPM grid. The raw clip is not in the repo: put it at `defender-edit/clips/defender.mp4`, then run `cd defender-edit && ./build.sh` (same Python packages as `car-edit`). Shots are in `S` in `edit.py`; `prep.py` tracks the car, blurs the plate and stacks real frames for the close-ups.
+- `defender-edit/defender-edit.mp4`: 12 s dark cinematic car edit (1080x1920, 60 fps), cut to a 120 BPM track (`music.mp3`, generated with ElevenLabs). The raw clip is not in the repo: put it at `defender-edit/clips/defender.mp4`, then run `cd defender-edit && ./build.sh` (same Python packages as `car-edit`). Shots are in `S` in `edit.py`; `prep.py` tracks the car, blurs the plate and stacks real frames for the close-ups; `fuse.py` cleans the moving footage.
 
 ## Brand
 

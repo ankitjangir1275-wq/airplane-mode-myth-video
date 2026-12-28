@@ -1,138 +1,143 @@
-"""Dark cinematic car edit. python3 edit.py out.mp4 | python3 edit.py test 10,40,... (frames)"""
-import sys, subprocess, numpy as np, cv2
+"""Defender edit, 120 BPM. python3 edit.py grade | python3 edit.py out.mp4 | python3 edit.py test 10,40,... (frames)"""
+import sys, subprocess, os, numpy as np, cv2
+from multiprocessing import Pool
 cv2.setNumThreads(1)
-W,H,FPS,N=1080,1920,30,368
-D=np.load('prep.npz'); F,T,HI=D['F'],D['T'],D['hi']; U=4; h,w=F.shape[1:3]
-I3=lambda M:np.vstack([M,[0,0,1]])
-# ---------- grade (measured against the reference: ~45% of the picture near black, low saturation, red lamps kept)
+W,H,FPS,B,N=1080,1920,60,30,732
+D=np.load('prep.npz'); F,T,HI=D['F'],D['T'],D['hi']; UH,UL=4,2.5; h,w=F.shape[1:3]
+I3=lambda M:np.vstack([M,[0,0,1]]); SM=lambda x:x*x*(3-2*x)
+# ---------- grade: matte black car, deep shadows, bright grey sky, only the red kept strong
 def lut(p): x,y=zip(*p); return np.interp(np.arange(256),x,y).astype(np.float32)
-OUT=lut([(0,0),(50,4),(100,17),(140,38),(165,66),(185,112),(203,172),(230,212),(255,240)])
-CAR=lut([(0,0),(18,0),(45,7),(80,32),(120,74),(170,116),(210,150),(255,215)])
-def grade(im,M,sc=1):
-    """M: car (frame-0) coords -> this image; a soft window keeps the car lighter than the road"""
-    hh,ww=im.shape[:2]; yy,xx=np.mgrid[0:hh,0:ww].astype(np.float32)/sc
+OUT=lut([(0,0),(40,2),(80,12),(120,34),(150,62),(170,88),(190,128),(205,168),(225,186),(255,205)])
+CAR=lut([(0,0),(14,0),(35,7),(60,27),(90,62),(130,112),(170,150),(210,178),(255,232)])
+def grade(im,M,sc):
+    hh,ww=im.shape[:2]; yy,xx=np.mgrid[0:hh,0:ww].astype(np.float32)/sc; f=im.astype(np.float32)
     if M is None: win=np.zeros((hh,ww),np.float32)
     else:
         A=np.linalg.inv(I3(M)).astype(np.float32); X=A[0,0]*xx+A[0,1]*yy+A[0,2]; Y=A[1,0]*xx+A[1,1]*yy+A[1,2]
-        win=np.clip(1.45-np.hypot((X-150)/165,(Y-335)/160),0,1); win=win*win*(3-2*win)
-    f=im.astype(np.float32); l=f@np.array([.09,.61,.3],np.float32); q=np.clip(l,0,255).astype(np.uint8)
-    n=cv2.LUT(q,OUT)*(1-win)+cv2.LUT(q,CAR)*win
-    n*=1-.3*np.clip(1-yy/(260 if M is None else 300),0,1)*(1-win)              # sky falls off towards the top
-    red=np.clip((f[...,2]-np.maximum(f[...,0],f[...,1])-22)/45,0,1)*win
-    c=(f-l[...,None])*(n/(l+12))[...,None]
-    o=n[...,None]*(1+.12*red[...,None])+c*(.6+1.9*red[...,None])
-    o*=np.array([.985,1,1.012],np.float32); return np.clip(o,0,255).astype(np.uint8)
-GF=[grade(F[i],T[i]) if i<len(T) else grade(F[i],None) for i in range(len(F))]
-GH=grade(HI,np.eye(3)[:2],U)
-P=np.arange(256,dtype=np.float32)**2/255                                        # blur in light, not in gamma
-# ---------- shots: start frame, source, frames (a,b), centre, view width, angle (a,b), move in, move out, focus
-# moves are (zoom, degrees, dx, dy, twirl) in units of the view
-S=[(0,'open',(13,42),(150,338),385,(0,0),(1,0,0,0,0),(1.25,-9,0,0,0),0),
- (46,'hi',None,(240,328),112,(-20,-13),(1,0,0,0,0),(1.5,16,0,0,0),.6),
- (71,'hi',None,(238,447),128,(5,9),(.62,-30,0,0,0),(1.7,8,0,0,.2),.6),
- (87,'car',(24,37),(152,335),372,(7,10),(.62,0,0,.04,-.35),(1.05,-14,0,0,0),0),
- (102,'car',(38,52),(152,335),356,(-8,-12),(1.15,16,0,0,0),(1.2,8,-.35,.1,0),0),
- (118,'hi',None,(212,362),84,(16,12),(1.1,8,.55,-.2,0),(1.2,18,0,.1,0),.7),
- (133,'raw',(231,241),(205,628),262,(-3,2),(1.35,-16,0,-.1,.25),(1.1,-12,0,.25,0),0),
- (149,'car',(9,19),(205,338),252,(-13,-8),(1.2,14,0,-.4,0),(1.05,8,.12,0,0),0),
- (167,'hi',None,(107,322),205,(-3,-9),(1,0,0,0,0),(.8,-22,0,0,-.45),0),
- (180,'hi',None,(238,268),158,(9,5),(1.35,22,0,0,.4),(1.35,-14,0,0,0),0),
- (195,'hi',None,(103,322),128,(8,-12),(.62,25,0,0,0),(.62,-26,0,0,0),.5),
- (211,'car',(46,60),(155,335),392,(2,-11),(1.4,18,0,.05,0),(1.25,-22,.1,0,0),0),
- (226,'hi',None,(232,326),70,(-2,-5),(1.25,26,-.1,.1,0),(1.1,-10,.3,0,0),.6),
- (242,'hi',None,(66,446),132,(4,8),(1.1,12,-.5,0,0),(1.2,-20,0,0,0),.4),
- (257,'car',(28,41),(185,338),285,(13,9),(1.3,24,0,0,0),(1.05,4,-.5,0,0),0),
- (273,'hi',None,(222,446),92,(-7,-4),(1.1,0,.6,0,0),(1.5,14,0,0,0),.6),
- (288,'hi',None,(107,322),176,(-14,0),(.55,-24,0,0,0),(2.6,55,0,0,.45),.2),
- (304,'car',(20,32),(225,345),262,(-8,-5),(2.0,-34,0,0,-.4),(1.05,3,.4,-.1,0),0),
- (319,'end',(50,99),(0,0),372,(-15,-8.5),(1.15,8,-.55,.1,0),(1,0,0,0,0),0),
+        win=SM(np.clip((1.32-np.hypot((X-150)/172,(Y-335)/158))/.45,0,1))
+    l=f@np.array([.09,.61,.3],np.float32); s=cv2.resize(l,(ww//4,hh//4),interpolation=cv2.INTER_AREA)
+    l2=np.clip(l+.45*(l-cv2.resize(cv2.GaussianBlur(s,(0,0),2.2*sc),(ww,hh)))*(.35+.65*win),0,255)          # clarity
+    i=l2.astype(np.int32); n=OUT[i]*(1-win)+CAR[i]*win; n*=1-.28*np.clip(1-yy/300,0,1)*(1-win)
+    red=np.clip((f[...,2]-np.maximum(f[...,0],f[...,1])-20)/40,0,1)*win
+    c=(f-l[...,None])*(n/(l+10))[...,None]; t=(n/255)[...,None]
+    o=n[...,None]+c*(.32+.38*win[...,None]+2.1*red[...,None])+np.array([5,1,-4],np.float32)*(1-t)*t*4*.8+np.array([-6,0,5],np.float32)*t*t
+    return np.clip(o,0,255).astype(np.uint8)
+def _g(i): return grade(np.load('live.npy',mmap_mode='r')[i],T[i],UL)
+if sys.argv[1]=='grade':
+    L=np.load('live.npy',mmap_mode='r'); o=np.lib.format.open_memmap('graded.npy','w+',np.uint8,L.shape)
+    with Pool(4) as p:
+        for i,f in enumerate(p.imap(_g,range(len(T)))): o[i]=f
+    sys.exit()
+GL=np.load('graded.npy',mmap_mode='r'); GH=grade(HI,np.eye(3)[:2],UH)
+# motion between neighbouring frames (after car tracking), so slow motion moves the road and trees instead of cross-fading them
+def _f(i):
+    d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(0); m=(I3(T[i+1])@np.linalg.inv(I3(T[i])))[:2]
+    q=cv2.warpAffine(F[i+1],m,(w,h),flags=cv2.INTER_CUBIC|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_REPLICATE); g=lambda x:cv2.cvtColor(x,cv2.COLOR_BGR2GRAY)
+    return cv2.GaussianBlur(d.calc(g(F[i]),g(q),None),(0,0),1.5)
+with Pool(4) as _p: FL=np.array(_p.map(_f,range(106)),np.float16)
+# lamps, in car coordinates, so they can light up on the beat
+LM=np.zeros(HI.shape[:2],np.float32); yy,xx=np.mgrid[0:HI.shape[0],0:HI.shape[1]].astype(np.float32)/UH
+hf=HI.astype(np.float32); red=np.clip((hf[...,2]-np.maximum(hf[...,0],hf[...,1])-18)/40,0,1)
+for x0,y0,x1,y1 in((212,290,248,358),(0,322,18,390)): LM[y0*UH:y1*UH,x0*UH:x1*UH]=red[y0*UH:y1*UH,x0*UH:x1*UH]
+LM=cv2.GaussianBlur(LM,(0,0),2); P=np.arange(256,dtype=np.float32)**2/255; del hf,red,yy,xx
+# ---------- shots: start, source, live frames as (u,f) keys, centre, width, angle a>b, move in, move out, focus, lamps
+# move = (zoom, degrees, dx, dy)
+S=[
+ (0,  'hi', None,(104,322),(92,84),(-9,-5),(1,0,0,0),(1.5,4,0,0),.6,0),
+ (60, 'hi', None,(226,326),(150,138),(-10,-7),(1.6,6,0,0),(1,0,0,0),.5,1.0),
+ (90, 'raw',[(0,104),(.45,66),(.8,26),(1,9)],(0,0),(300,330),(-5,2),(1,0,0,0),(1.25,3,0,0),0,.5),
+ (120,'car',[(0,8),(.25,12),(1,19)],(152,335),(350,372),(-7,-3),(1.7,-7,0,0),(1.1,10,0,0),0,1.0),
+ (180,'hi', None,(236,336),(128,118),(9,5),(1.5,-16,0,0),(1.05,0,.7,0),.55,1.0),
+ (210,'car',[(0,13),(1,19)],(262,395),(205,190),(7,4),(1.05,0,-.7,0),(1.4,-14,0,0),0,0),
+ (240,'car',[(0,18),(.3,38),(1,48)],(155,335),(392,362),(10,5),(1.5,15,0,0),(1.2,-8,0,0),0,.8),
+ (300,'hi', None,(107,322),(238,214),(-10,-2),(1.45,14,0,0),(1,0,0,0),0,0),
+ (330,'raw',[(0,52),(.3,60),(1,100)],(0,40),(372,325),(-7,-2),(1,0,0,0),(1.5,8,0,0),0,0),
+ (420,'hi', None,(226,440),(150,138),(-8,-4),(1.5,-12,0,0),(1.05,0,-.7,0),.5,0),
+ (450,'car',[(0,20),(1,27)],(238,300),(232,214),(9,5),(1.05,0,.7,0),(1.3,12,0,0),0,0),
+ (480,'raw',[(0,100),(.32,58),(.55,24),(1,11)],(0,0),(310,345),(8,-3),(1.3,-10,0,0),(1.15,-14,0,0),0,1.0),
+ (540,'car',[(0,30),(1,40)],(170,338),(330,306),(-12,-8),(1.4,16,0,0),(1.3,-12,0,0),0,1.0),
+ (570,'hi', None,(107,322),(196,180),(12,2),(1.4,20,0,0),(1.9,-38,0,0),.3,0),
+ (600,'raw',[(0,14),(.12,22),(1,44)],(26,34),(438,405),(-8,-3.5),(1.8,12,0,0),(1,0,0,0),0,1.0),
  (N,)]
-rng=np.random.default_rng(11)
-nz=[np.interp(np.arange(0,N+2,.01),np.arange(0,N+12,9),rng.normal(size=len(np.arange(0,N+12,9)))) for _ in range(3)]
-SM=lambda x:x*x*(3-2*x)
-gy,gx=np.mgrid[0:H//8+1,0:W//8+1].astype(np.float32)*8; gx=(gx-W/2)/W; gy=(gy-H/2)/W; gr=np.hypot(gx,gy)
-
-def cam(k,t):
-    """camera of shot k at (fractional) frame t: centre, view width, angle, twirl, live frame"""
-    s0,src,fr,c,vw,(a0,a1),mi,mo,_=S[k]; L=S[k+1][0]-s0; j=t-s0; u=np.clip(j/L,0,1)
-    e=np.exp(-max(j,0)/2.6); o=np.exp(-max(L-j,0)/2.1) if k<len(S)-2 else 0     # fast in, float, fast out
-    z=mi[0]**e*mo[0]**o*(1+.045*u); ang=a0+(a1-a0)*u-mi[1]*e+mo[1]*o; dx=mi[2]*e-mo[2]*o; dy=mi[3]*e-mo[3]*o; tw=mi[4]*e+mo[4]*o
-    q=int(t*100)%len(nz[0]); ang+=.35*nz[0][q]; dx+=.004*nz[1][q]; dy+=.005*nz[2][q]          # hand-held float
-    li=fr[0]+(fr[1]-fr[0])*(u if src!='open' else u**.9) if fr else 0
-    cx,cy=c
-    if src=='open':
-        g=SM(np.clip((j-3)/30,0,1)); vw=66*(vw/66)**g; ang+=-34*(1-g)**1.3-2; cx=104+(cx-104)*g; cy=322+(cy-322)*g
-    if src=='end':
-        p=T[min(int(li),len(T)-2)]*(1-li%1)+T[min(int(li)+1,len(T)-1)]*(li%1); q=p@[150,335,1]; cx,cy=q[0]*.75+239*.25,q[1]+75; vw*=1-.06*u
-    return cx,cy,vw/z,ang,dx,dy,tw,li,src
-
+rng=np.random.default_rng(11); _k=np.arange(0,N+40,20)
+nz=[np.interp(np.arange(0,N+4,.02),_k,rng.normal(size=len(_k))) for _ in range(3)]
+gy,gx=np.mgrid[0:H//8+1,0:W//8+1].astype(np.float32)*8; gx=(gx-W/2)/W; gy=(gy-H/2)/W
+def keys(ks,u):
+    x=[a for a,_ in ks]; y=[b for _,b in ks]; return float(np.interp(u,x,y))
 def grid(k,t):
-    cx,cy,v,ang,dx,dy,tw,li,src=cam(k,t); a=np.deg2rad(ang)+tw*np.exp(-(gr/.42)**2)*1.6
-    X=gx-dx; Y=gy-dy; ca,sa=np.cos(a),np.sin(a); b=1+.10*abs(tw)*gr*gr
-    return cx+v*b*(X*ca+Y*sa),cy+v*b*(-X*sa+Y*ca),li,src,v
-def pull(img,X,Y): return cv2.remap(img,cv2.resize(X.astype(np.float32),(W+8,H+8),interpolation=cv2.INTER_LINEAR)[4:H+4,4:W+4],cv2.resize(Y.astype(np.float32),(W+8,H+8),interpolation=cv2.INTER_LINEAR)[4:H+4,4:W+4],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
-def fit(X,Y):   # slide the view back inside the frame instead of showing its edge
-    m=[X[0,0],X[0,-1],X[-1,0],X[-1,-1]]; n=[Y[0,0],Y[0,-1],Y[-1,0],Y[-1,-1]]
-    for q,lim,A in((m,w-2,X),(n,h-2,Y)):
-        lo,hi=min(q),max(q)
-        A+= (lim-hi-lo)/2 if hi-lo>lim else max(0,1-lo)-max(0,hi-lim)
-    return X,Y
-def one(k,t,rim=False):
-    X,Y,li,src,v=grid(k,t); RX,RY=X,Y
-    def live(X,Y):
-        i=int(li); f=li-i
-        if src in('raw','end'): A,B=fit(X.copy(),Y.copy()); M=None
-        else: M=T[i]*(1-f)+T[i+1]*f; A,B=fit(M[0,0]*X+M[0,1]*Y+M[0,2],M[1,0]*X+M[1,1]*Y+M[1,2])
-        return pull(GF[int(round(li))],A,B)
-    if src=='hi': im=pull(GH,X*U,Y*U)
-    elif src=='open':
-        m=SM(np.clip((v-135)/110,0,1)); im=pull(GH,X*U,Y*U) if m<1 else None
-        if m>0: q=live(X,Y); im=q if im is None else cv2.addWeighted(im,1-m,q,m,0)
-    else: im=live(X,Y)
-    return (P[im],cv2.resize(np.hypot(RX-107,RY-322),(W,H))) if rim else P[im]
-def shot(k,t,rim=False):
-    """average of sub-frames over a 200 degree shutter"""
-    a,b=[grid(k,t+q) for q in(0,.56)]; sc=W/a[4]
-    d=max(np.abs(a[0]-b[0]).max(),np.abs(a[1]-b[1]).max())*sc; n=int(np.clip(d/7,1,26))
-    if rim: return one(k,t,True)
-    acc=0
-    for q in range(n): acc=acc+one(k,t+.56*q/n)
-    return acc/n
-YY,XX=np.mgrid[0:H,0:W].astype(np.float32); RR=np.hypot((XX-W/2)/W,(YY-H/2)/H*1.05)
-VIG=(1-.45*np.clip((RR-.28)/.5,0,1)**1.7)[...,None]
-GR=[(cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32),(0,0),.9)*1.9+cv2.resize(rng.normal(0,1,(H//3,W//3)).astype(np.float32),(W,H))*.35)[...,None] for _ in range(9)]
+    s0,src,fr,c,(v0,v1),(a0,a1),mi,mo,_,_=S[k]; L=S[k+1][0]-s0; j=t-s0; u=float(np.clip(j/L,0,1))
+    e=np.exp(-max(j,0)/4.6); o=np.exp(-max(L-j,0)/3.6) if k<len(S)-2 else 0
+    z=mi[0]**e*mo[0]**o; a=a0+(a1-a0)*u-mi[1]*e+mo[1]*o; dx=mi[2]*e-mo[2]*o; dy=mi[3]*e-mo[3]*o
+    if t>=120 and s0!=600: z*=1+.03*np.exp(-(t%B)/5)                               # small push on every beat
+    q=int(t*50)%len(nz[0]); a+=.22*nz[0][q]; dx+=.003*nz[1][q]; dy+=.004*nz[2][q]
+    if s0 in(120,600) and j<34: g=np.exp(-j/9); a+=1.3*g*np.sin(j*1.1); dy+=.014*g*np.sin(j*1.6); dx+=.010*g*np.cos(j*1.35)
+    li=keys(fr,u) if fr else 0; v=(v0+(v1-v0)*u)/z; cx,cy=c
+    if src=='raw':
+        i=int(min(li,len(T)-2)); M=T[i]*(1-li+i)+T[i+1]*(li-i); p=M@[150,335,1]; cx+=p[0]; cy+=p[1]
+        r=np.sqrt(abs(np.linalg.det(M[:,:2])))
+        if s0 in(90,480): v=max(v*r**.55,v*.55)
+    a=np.deg2rad(a); X,Y=gx-dx,gy-dy; return cx+v*(X*np.cos(a)+Y*np.sin(a)),cy+v*(-X*np.sin(a)+Y*np.cos(a)),li,v
+def up(A): return cv2.resize(A.astype(np.float32),(W+8,H+8))[4:H+4,4:W+4]
+def fit(X,Y):
+    r=[]
+    for A,lim in((X,w-2),(Y,h-2)):
+        q=(A[0,0],A[0,-1],A[-1,0],A[-1,-1]); lo,hi=min(q),max(q); r.append(A+((lim-hi-lo)/2 if hi-lo>lim else max(0,1-lo)-max(0,hi-lim)))
+    return r
+def get(img,X,Y,s): return P[cv2.remap(img,up(X*s+(s-1)/2),up(Y*s+(s-1)/2),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)]
+def one(k,t,lamps=False):
+    src=S[k][1]; X,Y,li,v=grid(k,t)
+    if src=='hi': return cv2.remap(LM,up(X*UH),up(Y*UH),cv2.INTER_LINEAR) if lamps else get(GH,X,Y,UH)
+    i=int(min(li,len(T)-2)); f=li-i; M=T[i]*(1-f)+T[i+1]*f
+    if src=='raw': X,Y=fit(X,Y); A=np.linalg.inv(I3(M)); X,Y=A[0,0]*X+A[0,1]*Y+A[0,2],A[1,0]*X+A[1,1]*Y+A[1,2]     # to car space
+    else: a,b=fit(M[0,0]*X+M[0,1]*Y+M[0,2],M[1,0]*X+M[1,1]*Y+M[1,2]); A=np.linalg.inv(I3(M)); X,Y=A[0,0]*a+A[0,1]*b+A[0,2],A[1,0]*a+A[1,1]*b+A[1,2]
+    if lamps: return cv2.remap(LM,up(X*UH),up(Y*UH),cv2.INTER_LINEAR)
+    m=T[i]; px,py=(m[0,0]*X+m[0,1]*Y+m[0,2]).astype(np.float32),(m[1,0]*X+m[1,1]*Y+m[1,2]).astype(np.float32)
+    if f<.04: return get(GL[i],px,py,UL)
+    fl=cv2.remap(FL[i].astype(np.float32),px,py,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); a=get(GL[i],px-f*fl[...,0],py-f*fl[...,1],UL)
+    m=I3(T[i+1])@np.linalg.inv(I3(T[i])); qx,qy=px+(1-f)*fl[...,0],py+(1-f)*fl[...,1]
+    b=get(GL[i+1],m[0,0]*qx+m[0,1]*qy+m[0,2],m[1,0]*qx+m[1,1]*qy+m[1,2],UL)
+    d=cv2.GaussianBlur(np.abs(np.sqrt(cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA))-np.sqrt(cv2.resize(b,(W//4,H//4),interpolation=cv2.INTER_AREA))).max(2),(0,0),2)
+    c=cv2.resize(np.clip((d-.8)/1.5,0,1),(W,H)); wt=(f*(1-c)+float(f>.5)*c)[...,None]       # where they still disagree, use one real frame
+    return a*(1-wt)+b*wt
+def shot(k,t):
+    a,b=grid(k,t),grid(k,t+.6); sc=W/a[3]; d=max(np.abs(a[0]-b[0]).max(),np.abs(a[1]-b[1]).max())*sc+abs(a[2]-b[2])*55; n=int(np.clip(d/8,1,18)); x=0
+    for q in range(n): x=x+one(k,t+.6*q/n)
+    x=x/n; g=S[k][9]
+    if g:                                                                          # lamps flare on the beat and fall back
+        s0=S[k][0]; p=t%(2*B) if s0 not in(60,90) else t-s0; amp=g*(.18+.95*np.exp(-p/13)) if s0!=60 else g*SM(np.clip((t-66)/10,0,1))
+        m=one(k,t,True); s=cv2.resize(m,(W//12,H//12),interpolation=cv2.INTER_AREA); bl=cv2.resize(cv2.GaussianBlur(s,(0,0),3)*.8+cv2.GaussianBlur(s,(0,0),10)*1.1,(W,H))
+        x=x+(m[...,None]*np.array([4,10,120],np.float32)+bl[...,None]*np.array([3,6,95],np.float32))*amp
+    return x
+YY,XX=np.mgrid[0:H,0:W].astype(np.float32); RR=np.hypot((XX-W/2)/W,(YY-H/2)/H*1.05); VIG=(1-.34*np.clip((RR-.3)/.5,0,1)**1.7)[...,None]
+GRN=[cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32),(0,0),.85)[...,None]*1.9 for _ in range(9)]
 def frame(n):
-    k=max(i for i in range(len(S)-1) if S[i][0]<=n); j=n-S[k][0]; x=shot(k,n)
-    if k==1 and j<8:       # the lamp cluster slides across like something passing the lens
-        d=(XX-W/2)*np.sin(.62)+(YY-H/2)*np.cos(.62); e=SM((j+.5)/8); pos=1250-2500*e
-        m=np.clip((d-pos)/150+.5,0,1)[...,None]; x=shot(0,n)*(1-m)+x*m*np.clip((d-pos)/500+.35,.25,1)[...,None]
-    if k==8 and j<8:       # spare-wheel cover rolls in over the previous shot
-        e=(1-(j+.5)/8)**1.6; im,r=one(8,n,True); sh=int(1150*e); q=np.float32([[1,0,sh],[0,1,0]])
-        im=cv2.warpAffine(im,q,(W,H)); r=cv2.warpAffine(r,q,(W,H),borderValue=999); m=np.clip((78-r)/5+.5,0,1)
-        b=int(230*e)|1; im=cv2.blur(im*m[...,None],(b,3)); m=cv2.blur(m,(b,3)); g=SM(np.clip((j-4)/4,0,1))
-        x=(shot(7,n)*(1-m[...,None])+im)*(1-g)+x*g
+    k=max(i for i in range(len(S)-1) if S[i][0]<=n); s0=S[k][0]; j=n-s0; x=shot(k,n)
+    if s0==0:              # a light travels along the lettering
+        c=-.75*W+2.5*W*SM(np.clip(n/58,0,1)); x=x*(.10+1.5*np.exp(-(((XX+.35*(YY-H/2))-c)/330)**2))[...,None]
+    if s0==60: x=x*(.55-.25*np.clip(j/30,0,1))
+    if s0==90: x=x*(.35+.65*(j/30))
+    if s0==300 and j>=10:  # the next shot opens up from inside the spare-wheel cover
+        X,Y,_,v=grid(k,n); r=up(np.hypot(X-107,Y-322)); q=(j-9)/21; R=v*1.25*q**2.6+2; m=np.clip((R-r)/(v*.012+1.5*q)+.5,0,1)[...,None]
+        x=x*(1-m)*(1-.5*np.exp(-np.clip(r-R,0,None)/14))[...,None]+shot(k+1,330)*m
     fo=S[k][8]
-    if fo:                 # shallow depth of field on the close-ups
-        s=cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),4.5),(W,H)); m=(np.clip((RR-.2)/.32,0,1)*fo*1.4).clip(0,1)[...,None]; x=x*(1-m)+s*m
-    hal=cv2.resize(cv2.GaussianBlur(np.clip(cv2.resize(x,(W//8,H//8),interpolation=cv2.INTER_AREA)-95,0,255),(0,0),5),(W,H))
-    x=x+hal*np.array([.10,.13,.26],np.float32)                                   # faint warm glow round highlights
-    x=np.sqrt(np.clip(x*VIG*VIG,0,255)*255)
-    if not fo: x+=.55*(x-cv2.GaussianBlur(x,(0,0),2.4))
-    x=np.interp(x,[0,10,24,48,80,120,170,215,255],[0,3,14,42,88,142,200,236,252]).astype(np.float32)
-    L=x.mean(2,keepdims=True); g=GR[(n*5)%9][:, ::-1 if n%2 else 1]
-    x+=g*(1.6+3.4*np.exp(-((L-85)/75)**2)); x+=1.5
-    if n<5: x*=(n+1)/6
+    if fo:
+        s=cv2.resize(cv2.GaussianBlur(cv2.resize(x,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),4),(W,H)); m=(np.clip((RR-.24)/.32,0,1)*fo*1.4).clip(0,1)[...,None]; x=x*(1-m)+s*m
+    hal=cv2.resize(cv2.GaussianBlur(np.clip(cv2.resize(x,(W//8,H//8),interpolation=cv2.INTER_AREA)-110,0,255),(0,0),6),(W,H)); x=x+hal*np.array([.12,.14,.22],np.float32)
+    x=np.sqrt(np.clip(x*VIG*VIG,0,255)*255); x+=.45*(x-cv2.GaussianBlur(x,(0,0),2.0))
+    x=np.interp(x,[0,12,30,68,100,141,200,255],[0,3,17,54,96,154,222,252]).astype(np.float32)
+    if s0 in(120,600): x*=1+.35*np.exp(-j/4)
+    l=x.mean(2,keepdims=True); x+=GRN[(n//2*5)%9][:, ::-1 if n%4>1 else 1]*(.7+1.2*np.exp(-((l-85)/75)**2))
+    if n<10: x*=n/10
+    if n>N-26: x*=SM((N-1-n)/25)
     return np.clip(x,0,255).astype(np.uint8)
-if __name__=='__main__':
-    from multiprocessing import Pool
-    if sys.argv[1]=='test':
-        with Pool(4) as p: fs=p.map(frame,[int(v) for v in sys.argv[2].split(',')],chunksize=1)
-        L=[x[...,1].ravel()[::50] for x in fs]; print('luma pct 10/25/50/75/90',np.percentile(np.concatenate(L),[10,25,50,75,90]))
-        fs=[cv2.resize(f,(216,384),interpolation=cv2.INTER_AREA) for f in fs]
-        while len(fs)%9: fs.append(fs[0]*0)
-        cv2.imwrite('test.png',np.vstack([np.hstack(fs[i:i+9]) for i in range(0,len(fs),9)]))
-    else:
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','medium','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',sys.argv[1]],stdin=subprocess.PIPE)
-        with Pool(4) as pool:
-            for f in pool.imap(frame,range(N),chunksize=3): p.stdin.write(f.tobytes())
-        p.stdin.close(); sys.exit(p.wait())
+if sys.argv[1]=='test':
+    with Pool(4) as p: fs=p.map(frame,[int(v) for v in sys.argv[2].split(',')],chunksize=1)
+    print('luma pct 10/25/50/75/90',np.percentile(np.concatenate([x[...,1].ravel()[::50] for x in fs]),[10,25,50,75,90]))
+    fs=[cv2.resize(f,(216,384),interpolation=cv2.INTER_AREA) for f in fs]
+    while len(fs)%9: fs.append(fs[0]*0)
+    cv2.imwrite('test.png',np.vstack([np.hstack(fs[i:i+9]) for i in range(0,len(fs),9)]))
+else:
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-preset','fast','-maxrate','30M','-bufsize','60M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',sys.argv[1]],stdin=subprocess.PIPE)
+    with Pool(4) as pool:
+        for f in pool.imap(frame,range(N),chunksize=4): p.stdin.write(f.tobytes())
+    p.stdin.close(); sys.exit(p.wait())

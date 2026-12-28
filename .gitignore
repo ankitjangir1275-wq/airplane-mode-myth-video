@@ -21,3 +21,5 @@ defender-edit/prep.*
 !defender-edit/prep.py
 defender-edit/*.png
 defender-edit/video.mp4
+defender-edit/mix.wav
+defender-edit/*.npy
