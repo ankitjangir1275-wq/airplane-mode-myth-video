@@ -107,6 +107,18 @@ def text(s,size,sp):
     return np.asarray(im,np.float32)/255
 TX={8:text('DAY',430,30),24:text('NIGHT',400,14)}
 
+# name tags: start beat, end beat, small line, big line, big size, side, baseline y
+def tag(small,big,size,right,y):
+    im=Image.new('L',(W,H)); d=ImageDraw.Draw(im); f1=ImageFont.truetype('fonts/Anton-Regular.ttf',int(size*.3)); f2=ImageFont.truetype('fonts/Anton-Regular.ttf',size)
+    sp=size*.045; w1=sum(d.textlength(c,font=f1)+sp for c in small)-sp; w2=d.textlength(big,font=f2); w=max(w1,w2)
+    x=W-90-w if right else 90; top=y-size*1.45
+    d.rectangle((x-26,top,x-18,y),fill=255); q=x
+    for c in small: d.text((q,top+size*.34),c,font=f1,fill=255,anchor='ls'); q+=d.textlength(c,font=f1)+sp
+    d.text((x,y),big,font=f2,fill=255,anchor='ls'); return np.asarray(im,np.float32)/255
+TAGS=[(8.1,9.1,tag('HONDA','ACTIVA',135,True,1560),1),
+      (9.6,11.8,tag('MERCEDES-BENZ','C-CLASS',190,False,1500),-1),
+      (12.3,15.8,tag('MERCEDES-BENZ','GLE',180,False,1640),-1)]
+
 def frame(n):
     bt=n/B
     c,b0,b1,tk,fk,look,tr=next(s for s in S if s[1]*B<=n<s[2]*B)
@@ -146,6 +158,13 @@ def frame(n):
             R=cv2.getRotationMatrix2D((W/2,H*TY),0,sc); mm=cv2.warpAffine(m,R,(W,H))
             if q>1.55*B: mm=cv2.blur(mm,(int(1+(q-1.55*B)*9)|1,1))
             x*=1-.45*o*cv2.GaussianBlur(cv2.resize(mm,(270,480)),(0,0),6).repeat(4,0).repeat(4,1)[...,None]
+            x+=(np.array([245,250,255],np.float32)-x)*(mm*o)[...,None]
+    for t0,t1,m,d in TAGS:
+        if t0<=bt<t1:
+            q=n-t0*B; e=np.exp(-q/3.2); o=min(1,(q+1)/5,(t1*B-n)/7)           # slides in, fades out
+            mm=cv2.warpAffine(m,np.float32([[1,0,d*420*e],[0,1,0]]),(W,H))
+            if e>.03: mm=cv2.blur(mm,(int(150*e)|1,1))
+            x*=1-.5*o*cv2.GaussianBlur(cv2.resize(mm,(270,480)),(0,0),5).repeat(4,0).repeat(4,1)[...,None]
             x+=(np.array([245,250,255],np.float32)-x)*(mm*o)[...,None]
     if n<14: x*=n/14
     if 7.5*B<=n<8*B: x*=0 if n>=7.72*B else .5              # blackout just before the drop
