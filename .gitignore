@@ -9,3 +9,8 @@ mix.wav
 t/
 sheet.jpg
 seam.jpg
+
+# car-edit: raw footage and build intermediates
+car-edit/clips/
+car-edit/video.mp4
+car-edit/test.png

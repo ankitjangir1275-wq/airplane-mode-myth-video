@@ -36,6 +36,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `plane-door/plane-door-short.mp4`: "Udte plane ka darwaza khol diya toh?", source in `plane-door/`. Build with `cd plane-door && ./build.sh`.
 - `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
+- `car-edit/car-edit.mp4`: 15 s day-to-night car edit cut from real footage (1080x1920, 60 fps). The raw clips are not in the repo: put them in `car-edit/clips/` as `day-sedan.mp4`, `day-suv.mp4` and `night-city.mp4`, then run `cd car-edit && ./build.sh` (also needs `opencv-python-headless` and `pillow`). Cuts are in `S` in `edit.py`; the original music is in `audio.py`.
 
 ## Brand
 
