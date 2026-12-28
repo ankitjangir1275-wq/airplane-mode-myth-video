@@ -11,7 +11,35 @@ def load(p):
     w,h=(464,832) if 'day' in p else (576,1024)
     raw=subprocess.run(['ffmpeg','-v','error','-i',p,'-vf',f'scale={w}:{h}','-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True,check=True).stdout
     return np.frombuffer(raw,np.uint8).reshape(-1,h,w,3),(60 if 'day' in p else 30)
+# number plates: (src s, centre x, centre y, width, height) in 464x832 pixels; optical flow fills the frames between
+PLATES={
+ 'day-suv':[[(1.95,445,417,38,16),(2,432,420,38,16),(2.2,381,428,38,16),(2.4,357,431,38,16),(2.6,348,436,38,17),(2.8,334,443,40,18),(3,321,450,44,18),(3.1,312,455,48,20),(3.2,296,462,48,22),
+   (3.3,273,468,48,24),(3.4,235,475,48,28),(3.5,184,487,44,30),(3.6,121,493,42,32),(3.7,50,503,42,36),(3.78,-8,510,40,36)],
+  [(4.33,428,437,24,32),(4.4,388,439,30,32),(4.5,334,440,44,32),(4.6,293,441,54,32),(4.8,236,444,66,32),(5,214,447,70,30),(5.2,209,451,70,30),(5.5,220,464,70,28),(5.8,237,486,70,28),(6.1,246,500,70,28),(6.35,231,503,64,26)]],
+ 'day-sedan':[[(.9,226,388,22,10),(1.2,227,383,24,10),(1.6,259,359,30,13),(2,326,327,34,14),(2.3,311,321,36,16),(2.4,308,321,36,16)],
+  [(4.2,221,344,38,18),(4.4,193,349,38,20),(4.6,171,359,36,22),(4.8,148,371,30,24),(5,125,377,26,26),(5.2,100,378,20,30),(5.4,88,381,18,30),(5.5,87,384,16,30)]]}
+def blur_plates(fr,tracks):
+    fr=fr.copy(); src=fr.copy(); h,w=fr.shape[1:3]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32); d=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+    for tr in tracks:
+        for a,b in zip(tr,tr[1:]):
+            i0,i1=round(a[0]*60),min(round(b[0]*60),len(fr)-1); P=[np.array(a[1:3],float)]
+            for i in range(i0,i1):
+                x,y=P[-1]; hw,hh=a[3]/2,a[4]/2; X0,X1=int(max(0,x-hw)),int(min(w,x+hw)); Y0,Y1=int(y-hh),int(y+hh); v=(np.array(b[1:3])-a[1:3])/(i1-i0)
+                if X1-X0>8:
+                    c0,c1=max(0,X0-90),X1+90; g=[cv2.cvtColor(src[q][Y0-60:Y1+60,c0:c1],cv2.COLOR_BGR2GRAY) for q in(i,i+1)]
+                    f=np.median(d.calc(*g,None)[60:60+Y1-Y0,X0-c0:X1-c0],axis=(0,1))
+                    if np.hypot(*(f-v))<8: v=f
+                P.append(P[-1]+v)
+            err=np.array(b[1:3])-P[-1]
+            for q in range(i1-i0+(b is tr[-1])):
+                k=q/(i1-i0); x,y=P[q]+err*k; pw,ph=np.array(a[3:])*(1-k)+np.array(b[3:])*k; i=i0+q
+                m=np.clip(1.6*(1.5-np.maximum(np.abs(xx-x)/(pw/2),np.abs(yy-y)/(ph/2))),0,1)[...,None]   # solid past the edge, then feathered
+                Y0=int(max(0,y-90)); Y1=int(y+90); r=src[i][Y0:Y1]
+                bl=cv2.GaussianBlur(r,(0,0),max(4,ph*.42)); fr[i][Y0:Y1]=(r*(1-m[Y0:Y1])+bl*m[Y0:Y1]).astype(np.uint8)
+    return fr
+
 C={'a':load('clips/day-sedan.mp4'),'b':load('clips/day-suv.mp4'),'n':load('clips/night-city.mp4')}
+for _k,_n in(('a','day-sedan'),('b','day-suv')): C[_k]=(blur_plates(C[_k][0],PLATES[_n]),60)
 
 # clip, start beat, end beat, time keys (u,src s), framing keys (u,zoom,cx,cy), look, transition in
 S=[
