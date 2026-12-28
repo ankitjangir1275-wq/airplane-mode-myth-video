@@ -23,3 +23,10 @@ defender-edit/*.png
 defender-edit/video.mp4
 defender-edit/mix.wav
 defender-edit/*.npy
+
+# porsche-edit: other people's footage, song and logo stay out of this public repo
+porsche-edit/clips/
+porsche-edit/*.mp4
+porsche-edit/src.npy
+porsche-edit/mask.npz
+porsche-edit/*.png
