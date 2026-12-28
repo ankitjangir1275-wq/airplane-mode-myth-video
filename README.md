@@ -37,6 +37,10 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
 
+## Game
+
+- `offroad-game/`: "Dhool", a 3D open-world off-road game with a Thar and a bike. Open `offroad-game/index.html` in a browser.
+
 ## Brand
 
 The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept.

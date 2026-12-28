@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dhool off-road</title>
+<meta name="claude:search" content="A 3D open-world off-road driving game. Drive a red Thar 4x4 or ride a motorbike across desert dunes, forest hills, a lake and a snow peak, get out and walk, take on timed missions, collect kites and upgrade in the garage. Low-poly look with truck-art lettering in maroon, marigold and turquoise. Also: jeep game, bike game, free-roam driving simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Modak&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud">
+  <div id="topleft">
+    <div id="money">₹0</div>
+    <div id="kites">Kites 0 / 20</div>
+  </div>
+  <div id="goal" hidden><b id="goalname"></b><span id="goaltime"></span><span id="goalinfo"></span></div>
+  <div id="arrow" hidden><svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 34 34 20 26 6 34Z"/></svg><span id="dist"></span></div>
+  <canvas id="mini" width="300" height="300"></canvas>
+  <div id="speedo"><span id="kmh">0</span><small>km/h</small><div id="boost"><i></i></div><span id="veh">Thar</span></div>
+  <div id="toast" role="status"></div>
+  <button id="prompt" hidden></button>
+  <button id="pausebtn">Menu</button>
+</div>
+
+<div id="touch">
+  <div class="steer"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+  <div class="extras"><button data-a="enter">In / out</button><button data-a="swap">Swap</button><button data-a="cam">Camera</button><button data-a="reset">Reset</button><button data-k="boost">Boost</button><button data-k="hand">Drift</button></div>
+  <div class="pedals"><button data-k="down">Brake</button><button data-k="up">Go</button></div>
+</div>
+
+<section id="start">
+  <div class="sign">
+    <h1>Dhool</h1>
+    <p>Thar, bike and an open world of sand, forest and snow.</p>
+  </div>
+  <div class="go"><p id="load">Building the world…</p>
+    <div id="choose" hidden><button id="goThar">Drive the Thar</button><button id="goBike">Ride the bike</button></div>
+  </div>
+</section>
+
+<section id="menu" class="sheet" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <dl id="keys"></dl>
+    <div class="row"><button id="resume" class="main">Resume</button><button id="sound">Sound: on</button><button id="gfx">Graphics: high</button></div>
+  </div>
+</section>
+
+<section id="garage" class="sheet" hidden>
+  <div class="card">
+    <h2>Sharma Garage</h2>
+    <p id="gmoney"></p>
+    <h3>Paint for the <span id="gveh"></span></h3>
+    <div id="paints" class="row"></div>
+    <h3>Upgrades (both vehicles)</h3>
+    <div id="ups"></div>
+    <div class="row"><button id="gclose" class="main">Back to the road</button></div>
+  </div>
+</section>
+
+<section id="map" class="sheet" hidden>
+  <div class="card wide"><h2>Map</h2><canvas id="bigmap" width="1000" height="1000"></canvas>
+  <div class="row"><button id="mapclose" class="main">Close map</button></div></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="vehicles.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
