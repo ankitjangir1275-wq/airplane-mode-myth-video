@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>Airplane Mode On</title>
+<meta name="claude:search" content="A tap-reaction arcade game in Roman Hinglish set in a cartoon plane cabin. Passengers' phones light up red with signal; the player taps them into Airplane Mode before the pilot's headset buzz meter fills, and answers what air traffic control said. Flat, bright cartoon look with thick outlines, similar to whack-a-mole. By The What If Show.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:L;src:url(fonts/LilitaOne-Regular.ttf)}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#1d1b3a;overflow:hidden;font-family:L,Impact,sans-serif;color:#1d1b3a;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* #ui is laid out in the canvas's own 1080x1920 units, then scaled with it */
+#ui{position:fixed;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;pointer-events:none}
+#ui>*{pointer-events:auto}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:10px solid #1d1b3a;border-radius:44px;background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:10px solid #22b8c7;outline-offset:6px}
+button:active{translate:0 6px}
+#mute{position:absolute;right:30px;top:26px;width:136px;height:136px;padding:0;display:grid;place-items:center}
+#mute svg{width:80px}
+#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
+.card{position:absolute;left:60px;right:60px;top:610px;background:#fff4dc;border:12px solid #1d1b3a;border-radius:64px;padding:56px 52px;text-align:center;box-shadow:0 22px 0 #1d1b3a}
+.card h1,.card h2{margin:0 0 26px;font-weight:400;font-size:112px;line-height:1.02}
+.card h2{font-size:92px}
+.card p{margin:0 0 30px;font-size:48px;line-height:1.25}
+.go{background:#ffcf33;font-size:76px;padding:26px 70px;width:100%}
+.opt{display:block;width:100%;font-size:58px;padding:30px 20px;margin-top:26px}
+.opt.ok{background:#35c98a}.opt.no{background:#ff4d4d;color:#fff}
+.how{display:grid;gap:22px;margin:0 0 36px;padding:0;list-style:none;text-align:left;font-size:46px;line-height:1.15}
+.how li{display:grid;grid-template-columns:76px 1fr;gap:26px;align-items:center}
+.how i{width:70px;height:110px;border:9px solid #1d1b3a;border-radius:20px}
+.nums{display:flex;justify-content:space-around;margin:0 0 30px;font-size:42px;line-height:1.1}
+.nums b{display:block;font-weight:400;font-size:96px}
+.fact{background:#22b8c7;border-radius:36px;padding:28px 32px}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Plane cabin with nine passengers. Tap red phones, or press keys 1 to 9."></canvas>
+<div id="ui">
+  <button id="mute" aria-label="Sound band karo" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#1d1b3a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l5 4V5L7 9Z" fill="#1d1b3a"/><path class="on" d="M16 9q3 3 0 6M19 6q5 6 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  <section class="card" id="start">
+    <h1>Airplane Mode On!</h1>
+    <ul class="how">
+      <li><i style="background:#ff4d4d"></i><span>Laal phone signal pakad raha hai. Turant tap karo!</span></li>
+      <li><i style="background:#35c98a"></i><span>Hara phone theek hai. Usko mat chhedo!</span></li>
+    </ul>
+    <p>Der ki toh pilot ke headphone mein BZZZT!</p>
+    <button class="go" id="play">Take off!</button>
+  </section>
+  <section class="card" id="quiz" hidden aria-live="polite">
+    <h2>Tower ne kya bola?</h2>
+    <div id="opts"></div>
+  </section>
+  <section class="card" id="end" hidden aria-live="polite">
+    <h2 id="etitle"></h2>
+    <div class="nums"><span><b id="escore"></b>score</span><span><b id="ebest"></b>best</span></div>
+    <p class="fact" id="efact"></p>
+    <button class="go" id="next"></button>
+  </section>
+</div>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -37,6 +37,10 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
 
+## Game
+
+`game/` is a browser game based on the airplane mode short: tap red phones into Airplane Mode before the pilot's headphone buzz fills up, and answer what the tower said. No build step; run `cd game && python3 -m http.server` and open the address it prints. `game/art.js` holds drawing code copied from `scene.html`; rules, speeds and texts are in `game/game.js`.
+
 ## Brand
 
 The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept.
