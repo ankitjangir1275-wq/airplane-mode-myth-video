@@ -30,3 +30,7 @@ porsche-edit/*.mp4
 porsche-edit/src.npy
 porsche-edit/mask.npz
 porsche-edit/*.png
+chandravilas-promo/clips/
+chandravilas-promo/png/
+chandravilas-promo/*.mp4
+chandravilas-promo/test.png
