@@ -14,3 +14,10 @@ seam.jpg
 car-edit/clips/
 car-edit/video.mp4
 car-edit/test.png
+
+# defender-edit: raw footage and build intermediates
+defender-edit/clips/
+defender-edit/prep.*
+!defender-edit/prep.py
+defender-edit/*.png
+defender-edit/video.mp4
