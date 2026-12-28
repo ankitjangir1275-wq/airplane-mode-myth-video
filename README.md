@@ -40,6 +40,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `defender-edit/defender-edit.mp4`: 12 s dark cinematic car edit (1080x1920, 60 fps), cut to a 120 BPM track (`music.mp3`, generated with ElevenLabs). The raw clip is not in the repo: put it at `defender-edit/clips/defender.mp4`, then run `cd defender-edit && ./build.sh` (same Python packages as `car-edit`). Shots are in `S` in `edit.py`; `prep.py` tracks the car, blurs the plate and stacks real frames for the close-ups; `fuse.py` cleans the moving footage.
 - `porsche-edit/`: 26 s Porsche edit (1080x1920, 30 fps) that follows a reference reel cut for cut. Code only; the clips, song, logo and video are not in the repo. `logo_track.npy` holds the logo movement measured from the reference.
 - `chandravilas-promo/`: 31 s vertical restaurant promo with a Gujarati song and sung-word captions. Put the clips in `clips/`, then run `node text.js` and `python3 edit.py chandravilas-promo.mp4`.
+- `ahmedabad-fun/`: 26 s vertical "Amdavad ma moj padi gai" reel, cut to its own song, with the title standing behind the person at the drop. Needs the photos and clips in `clips/`; run `mask.py` (cut-outs), `node text.js`, then `python3 edit.py ahmedabad-fun.mp4`.
 
 ## Brand
 
