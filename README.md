@@ -41,7 +41,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `porsche-edit/`: 26 s Porsche edit (1080x1920, 30 fps) that follows a reference reel cut for cut. Code only; the clips, song, logo and video are not in the repo. `logo_track.npy` holds the logo movement measured from the reference.
 - `chandravilas-promo/`: 31 s vertical restaurant promo with a Gujarati song and sung-word captions. Put the clips in `clips/`, then run `node text.js` and `python3 edit.py chandravilas-promo.mp4`.
 - `ahmedabad-fun/`: 26 s vertical "Amdavad ma moj padi gai" reel, cut to its own song, with the title standing behind the person at the drop. Needs the photos and clips in `clips/`; run `mask.py` (cut-outs), `node text.js`, then `python3 edit.py ahmedabad-fun.mp4`.
-- `stadium/`: 25 s Hindi hype reel about the Narendra Modi Stadium, Ahmedabad (`prep.py`, `node text.js`, then `edit.py out.mp4`; the source clip is not in the repo)
+- `stadium/`: 26 s Hindi cricket party reel about the Narendra Modi Stadium, Ahmedabad (`prep.py`, `node text.js`, `node props.js`, then `edit.py out.mp4`; the source clip is not in the repo)
 
 ## Brand
 
