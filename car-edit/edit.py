@@ -1,4 +1,4 @@
-"""Beat-synced car edit. python3 edit.py out.mp4 | python3 edit.py test 1.2,4.5"""
+"""Beat-synced car edit. python3 edit.py out.mp4 | python3 edit.py part.mp4 first last+1 (frames) | python3 edit.py test 1.2,4.5"""
 import sys, subprocess, functools, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 W,H,FPS=1080,1920,60
@@ -115,9 +115,9 @@ def tag(small,big,size,right,y):
     d.rectangle((x-26,top,x-18,y),fill=255); q=x
     for c in small: d.text((q,top+size*.34),c,font=f1,fill=255,anchor='ls'); q+=d.textlength(c,font=f1)+sp
     d.text((x,y),big,font=f2,fill=255,anchor='ls'); return np.asarray(im,np.float32)/255
-TAGS=[(8.1,9.1,tag('HONDA','ACTIVA',135,True,1560),1),
-      (9.6,11.8,tag('MERCEDES-BENZ','C-CLASS',190,False,1500),-1),
-      (12.3,15.8,tag('MERCEDES-BENZ','GLE',180,False,1640),-1)]
+TAGS=[(9.6,11.8,tag('MERCEDES-BENZ','C-CLASS',190,False,1500),-1),
+      (12.3,15.8,tag('MERCEDES-BENZ','GLE',180,False,1640),-1),
+      (23.5,25.6,tag('ROYAL ENFIELD','GT 650',180,True,1600),1)]
 
 def frame(n):
     bt=n/B
@@ -183,5 +183,5 @@ if __name__=='__main__':
         from multiprocessing import Pool
         p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','19','-preset','medium','-maxrate','16M','-bufsize','32M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',sys.argv[1]],stdin=subprocess.PIPE)
         with Pool(4) as pool:
-            for f in pool.imap(frame,range(N),chunksize=4): p.stdin.write(f.tobytes())
+            for f in pool.imap(frame,range(*map(int,sys.argv[2:4])) if len(sys.argv)>3 else range(N),chunksize=4): p.stdin.write(f.tobytes())
         p.stdin.close(); sys.exit(p.wait())
