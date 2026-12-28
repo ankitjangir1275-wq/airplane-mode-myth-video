@@ -9,8 +9,13 @@ S=[(0,'a',.45,.55,(.56,.40),(1.45,1.2),(1,0,0)),(2,'b',.1,.8,(.5,.42),(1.1,1.3),
 (12,'h',.0,.7,(.60,.38),(1.15,1.35),(1.7,0,0)),(13,'d',1.6,.8,(.5,.40),(1.5,1.3),(1.5,0,0)),(14,'j',.2,.8,(.5,.42),(1.1,1.3),(1,-.7,0)),(15,'b',.9,.9,(.45,.38),(1.5,1.7),(1.5,0,0)),(16,'a',1.0,.8,(.6,.38),(1.3,1.5),(1.7,0,0)),(17,'g',1.2,.9,(.5,.40),(1.5,1.3),(1,.7,0)),(18,'c',.3,.6,(.5,.42),(1.1,1.35),(1.5,0,0)),(19,'h',1.2,.8,(.55,.40),(1.05,1.25),(1.5,0,0)),
 (20,'d',.3,1,(.5,.42),(1.2,1.1),(1.7,0,0)),(20.5,'e',.8,1,(.5,.40),(1.4,1.5),(1,.7,0)),(21,'f',1.2,1,(.5,.42),(1.2,1.4),(1,-.7,0)),(21.5,'j',1.2,1,(.5,.40),(1.3,1.5),(1.5,0,0)),(22,'i',.2,1.0,(.5,.5),(1.0,1.1),(1.5,0,0)),(23.5,'a',.5,.5,(.56,.42),(1.35,1.15),(1.7,0,0)),(30,)]
 SRC={k:np.load(f'work/{k}.npy') for k in {s[1] for s in S[:-1]}}
-gy,gx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.42*np.clip((np.hypot((gx-W/2)/W,(gy-H/2)/H)-.30)/.5,0,1)**1.4)[...,None]; LOW=(np.clip((gy-960)/420,0,1)*.45)[...,None]
+gy,gx=np.mgrid[0:H,0:W].astype(np.float32); VIG=(1-.16*np.clip((np.hypot((gx-W/2)/W,(gy-H/2)/H)-.30)/.5,0,1)**1.4)[...,None]; LOW=(np.clip((gy-960)/420,0,1)*.26)[...,None]
 CX,CY=540,880; ANG=np.arctan2(gy-CY,gx-CX); RAD=np.hypot(gx-CX,gy-CY)
+def mksky(k):                                         # colour of the real sky, top to horizon
+    f=SRC[k][30].astype(np.float32)/255; m=sky(SRC[k][30])==0; r=[np.median(f[i:i+20][m[i:i+20]],0) if m[i:i+20].sum()>900 else None for i in range(0,420,20)]
+    g=[q for q in r if q is not None]; n=len(g); u=np.arange(n)/max(n-1,1); p=np.stack([np.polyval(np.polyfit(u,np.array(g)[:,j],1),np.linspace(0,1.25,24)) for j in range(3)],1)
+    p=p*np.float32([1.04,1.03,1.03])*(1+.05*np.linspace(0,1,24)[:,None]); return np.repeat(p[:,None],4,1).astype(np.float32)
+SKY={k:mksky(k) for k in SRC if k!='i'}
 def view(k,t):
     s0,_,_,_,(cx,cy),(a,b),(z,dx,dy)=S[k]; L=min(S[k+1][0],25)-s0; u=np.clip((t-s0)/L,0,1); e=np.exp(-max(t-s0,0)/.05)*(k>0); o=np.exp(-max(S[k+1][0]-t,0)/.03)*(k<len(S)-2)
     zz=(a+(b-a)*u)*z**e*(1+.12*o)*(1+(.06 if t>=DROP else .02)*np.exp(-(t%.5)/.09)*(t<24.2)); sc=W/464*zz; hw,hh=W/2/sc,H/2/sc
@@ -38,22 +43,14 @@ def frame(n):
     x/=m
     if m<3: x+=.7*(x-cv2.GaussianBlur(x,(0,0),2.6))
     g=sky(f) if c!='i' else np.ones(f.shape[:2],np.uint8); g[500:]=1; fg=np.clip(warp(cv2.GaussianBlur(g.astype(np.float32),(0,0),.7),a,cv2.INTER_LINEAR)*1.5-.2,0,1)[...,None]
-    # moody grade: crushed contrast, cool shadows, warm lights
-    y=np.clip(x,0,255)/255; l=(y@np.float32([.11,.59,.3]))[...,None]; y=l+(y-l)*1.12; y=np.clip(y,0,1)**1.55; y=y*np.float32([.92,.95,1.06] if hot else [1.04,.97,.93])*1.12
-    # sky: storm-dark, with light bursting out from behind the stadium
-    v=np.clip(gy/900,0,1)[...,None]; dark=(np.float32([.10,.03,.05])*(1-v)+np.float32([.06,.16,.62])*v) if hot else (np.float32([.10,.05,.03])*(1-v)+np.float32([.42,.22,.12])*v)
-    ray=(.5+.5*np.sin(ANG*14+t*1.1))*(.5+.5*np.sin(ANG*23-t*.7)); beat=np.exp(-(t%.5)/.16); gl=np.exp(-RAD/(430 if hot else 330)); r=(ray*np.exp(-RAD/700)*(.55+.6*beat if hot else .3)+gl*(.55+.35*beat if hot else .35))[...,None]
-    sk=dark+y*.22+r*(np.float32([.10,.42,1.0]) if hot else np.float32([.85,.5,.25]))
-    y=y*fg+sk*(1-fg) if c!='i' else y
-    y+=.10*r*fg*(np.float32([.1,.4,1.]) if hot else np.float32([.8,.5,.3])); x=y*255
+    # natural light: the clip's own colours, a little haze removed, slightly brighter and warmer
+    y=np.clip(x,0,255)/255; l=(y@np.float32([.11,.59,.3]))[...,None]; y=l+(y-l)*1.18; y=np.clip((y-.035)/.93,0,1); y=y+.10*(y*y*(3-2*y)-y)*2; y=y*np.float32([.97,1.0,1.035])*1.05
+    if c!='i':                                        # the clip's own sky, window marks smoothed away
+        q=SKY[c]; v=np.clip(cv2.resize(q,(W,H),interpolation=cv2.INTER_CUBIC),0,1); y=y*fg+(y*.25+v*.75)*(1-fg)
+    x=y*255
     # numbers standing behind the stadium
     if 4<=t<6: u=min((t-4.1)/1.3,1); u=max(u,0); v_=int(132000*(1-(1-u)**3)); s=f'{v_:06d}' if v_>=100000 else f'{v_:05d}'; s=(s[0]+','+s[1:3]+','+s[3:]) if len(s)==6 else s[:2]+','+s[2:]; x=over(x,num(s,285,560),1,pop(max(t-5.4,0),.12) if t>=5.4 else 1,560,fg); x=over(x,'cap',min((t-4)/.15,1))
     if 8<=t<10: x=over(x,num('63',470,560),1,pop(t-8),560,fg); x=over(x,'acre',min(max(t-8.5,0)/.12,1))
-    if hot and c!='i':                                # embers
-        e=np.zeros((480,270,3),np.float32)
-        for q in EM:
-            yy=(q[1]-t*(.10+.25*q[2]))%1; xx=(q[0]+.03*np.sin(t*3+q[3]*9))%1; w=(.4+.6*abs(np.sin(t*9*q[4]+q[5]*7))); cv2.circle(e,(int(xx*270),int(yy*480)),1 if q[4]<.8 else 2,(30*w,130*w,255*w),-1)
-        e=cv2.resize(e+cv2.GaussianBlur(e,(0,0),2)*2,(W,H)); x+=e*.8
     x=x*VIG*(1-LOW)
     if 11.5<=t<12: x*=.35
     if t>=8 and t-s0<.1: q=int(18*(1-(t-s0)/.1)); x[...,2]=np.roll(x[...,2],q,1); x[...,0]=np.roll(x[...,0],-q,1)
