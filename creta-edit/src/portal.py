@@ -65,7 +65,7 @@ def photoq():
     im=natural(np.clip(R.P,0,1))*.93;return im,T,{'lamp':LAMP*k,'grille':GRL*k}
 def shot(n,f=0):
     if n=='heroN':return heroS(.34,.95,0,.10,zoom=1.06,f=f,floor=1.2)
-    if n=='heroD':return heroS(.66,1.0,.6,.55,[(T_CR,470,345,WHT,1)],zoom=1.0,cy=.42,f=f)
+    if n=='heroD':return heroS(.66,1.0,.6,.55,[(T_NO,470,385,WHT,1)],zoom=1.0,cy=.42,f=f)
     if n not in _c:
         _c[n]={'side':lambda:studio(3.0,22,614,1440),'rear':lambda:studio(51.5,140,410,1500),'front34':lambda:studio(41.5,20,600,1440,150),
           'tail':lambda:studio(47.0,120,460,1440,170),'pq':photoq,'wheelC':lambda:crop(10.5,363,240,235),
@@ -136,6 +136,19 @@ TR={0:('heroN','side','lamp','F',1),1:('side','pq','wheel','F',-1),2:('pq','rear
 def day(f):return heroS(.0,0,0,0,zoom=1.0,cy=.47,f=f,reveal=1)
 def fcrop(ix,cx,z):return natural(np.clip(multi(ix,cx,.5,z,W,H)*1.08,0,1)**.80)
 CUT=[(39.6,.52,1.0),(23.2,.47,1.1),(12.4,.55,1.1),(20.2,.40,1.0),(47.0,.78,1.0),(34.0,.45,1.0),(31.3,.45,1.0),(26.0,.62,1.15)]
+from PIL import Image,ImageDraw,ImageFont
+def plate(w=700):
+    h=int(w*.225);k=3;im=Image.new('RGB',(w*k,h*k),(0,0,0));d=ImageDraw.Draw(im);q=lambda *a:[int(x*k) for x in a]
+    d.rounded_rectangle(q(0,0,w-1,h-1),18*k,fill=(18,18,18));d.rounded_rectangle(q(8,8,w-9,h-9),12*k,fill=(244,244,240))
+    f=ImageFont.truetype('anton.ttf',int(h*.70*k));b=d.textbbox((0,0),PLATE,font=f);t=Image.new('L',(b[2]-b[0],b[3]-b[1]));ImageDraw.Draw(t).text((-b[0],-b[1]),PLATE,font=f,fill=255)
+    t=t.resize(q(w*.80,h*.60));im.paste((16,16,16),tuple(q(w*.155,h*.20)),t)
+    g=ImageFont.truetype('anton.ttf',int(h*.17*k));d.text(q(w*.045,h*.58),'IND',font=g,fill=(30,70,170));d.rounded_rectangle(q(w*.055,h*.25,w*.10,h*.47),4*k,fill=(150,160,170))
+    a=Image.new('L',im.size);ImageDraw.Draw(a).rounded_rectangle(q(0,0,w-1,h-1),18*k,fill=255);z=lambda i:np.asarray(i.resize((w,h),Image.LANCZOS)).astype('f4')/255
+    return z(im)[:,:,::-1],z(a)
+def paste(im,c,a,cx,cy,o,s=1.0):
+    if s!=1:c=cv2.resize(c,None,fx=s,fy=s);a=cv2.resize(a,(c.shape[1],c.shape[0]))
+    h,w=a.shape;x,y=int(cx-w/2),int(cy-h/2);m=(a*o)[...,None];im[y:y+h,x:x+w]=im[y:y+h,x:x+w]*(1-m)+c*m
+PLATE=os.environ.get('PLATE','GJ 12');PLC,PLA=plate();T_NO=text(PLATE,w=int(820*R.k),h=int(300*R.k))
 T_END=text('CRETA',h=150);T_E2=text('GJ 12',h=52)
 import edl
 def cam(im,z):return cv2.warpAffine(im,cv2.getRotationMatrix2D((W/2,H/2),0,z),(W,H),borderMode=cv2.BORDER_REPLICATE)
@@ -147,7 +160,7 @@ def frame(f):
             im=draw(A,np.eye(3,dtype='f4'));q=n
             if b==0:   # lights come on
                 l=[0,.9,.1,.8,.2,1][min(n//1,5)] if n<6 else 1.;im=heroS(.03+.31*min(1,n/13),l*.95,1.0 if n in range(7,14) else 0,.10*n/13,zoom=1.06,f=f,floor=1.2)[0]
-            if b==9:im=heroS(.66,1.0,.6*(1-n/14),.55,[(T_CR,470,345,WHT,1)],zoom=1.0,cy=.42,f=f)[0]
+            if b==9:im=heroS(.66,1.0,.6*(1-n/14),.55,[(T_NO,470,385,WHT,1)],zoom=1.0,cy=.42,f=f)[0]
         else:im=(forward if kind=='F' else reverse)(A,C,k,n-14,sg)
         if 14<=n<17:ca=5
         if kind=='F' and 41<=n<=52:sh=9*np.exp(-(n-42)/4);ca=9
@@ -158,8 +171,8 @@ def frame(f):
         im=D*(1-io(u))+heroS(.10,on,1.0 if (n//B)%2==0 and n<42 else 0,0,zoom=1.0,f=f)[0]*io(u);zz=1+.0012*n
         if n>=50:im=im*0
     elif b==8:     # second drop
-        im=heroS(.66+.15*p,.9+.4*p,1.0 if (n//B)%2==0 else 0,.55+.35*p,[(T_CR,470,345,WHT,min(1,n/2+.4))],zoom=1.0+.45*np.exp(-n/2.4),cy=.42,f=f)[0]
-        sh=26*np.exp(-n/6)+5*p;ca=3+30*np.exp(-n/5)+5*p;fl=.9*np.exp(-n/2)
+        im=heroS(.66+.15*p,.9+.4*p,1.0 if (n//B)%2==0 else 0,.55+.35*p,[(T_CR,470,345,WHT,min(1,n/2+.4)) if n<28 else (T_NO,470,385,WHT,1)],zoom=1.0+.45*np.exp(-n/2.4)+(.22*np.exp(-(n-28)/2.4) if n>=28 else 0),cy=.42,f=f)[0]
+        sh=26*np.exp(-n/6)+5*p;ca=3+30*np.exp(-n/5)+5*p;fl=.9*np.exp(-n/2)+(.35*np.exp(-(n-28)/1.8) if n>=28 else 0);sh+=14*np.exp(-(n-28)/4) if n>=28 else 0
     elif b==11:
         j,q=divmod(n,7);t,cx,z=CUT[j];i=int(round((t+.3*q/7)*edl.SF));im=fcrop([i],cx,z*(1.05+.12*np.exp(-q/2)+.01*q));fl=.12*np.exp(-q/1.2);ca=2+8*np.exp(-q/2);sh=5*np.exp(-q/2)
     elif b in(12,13):
@@ -170,7 +183,7 @@ def frame(f):
     elif b>=15:
         g=f-15*BAR;dim=1-io((g-26)/16);A=heroS(.16+.40*min(1,g/12)*dim,(.95+.2*p)*(1 if g<28 else [.2,.9,.1,.5,.1,0][min(g-28,5)]),1.0 if (g//B)%2==0 and g<28 else 0,.15*dim,zoom=1.06-.03*g/90,f=f)[0]
         im=A*(1-.35*io((g-30)/14));w=io((g-34)/12)*(1-io((f-(N-14))/12))
-        if w>0:put(im,T_END,WHT,W/2,H*.47,w);put(im,T_E2,(.75,.75,.75),W/2,H*.47+130,w)
+        if w>0:put(im,T_END,WHT,W/2,H*.47,w);paste(im,PLC,PLA,W/2,H*.47+190,w,1+.25*(1-snap((g-34)/12)))
         if f>N-10:im=im*max(0,(N-1-f)/9)
     im=np.asarray(im,'f4').copy()
     r=np.random.default_rng(f);dx,dy=r.uniform(-1,1,2)*sh;M=cv2.getRotationMatrix2D((W/2,H/2),r.uniform(-1,1)*sh*.03,zz*(1+sh*2.4/W));M[:,2]+=(dx,dy)
