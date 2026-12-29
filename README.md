@@ -44,3 +44,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 ## Brand
 
 The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept.
+
+## Drift Island
+
+`drift/` is a 3D open world drifting game (three.js r128, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. `drift/world.js` makes the island (roads, city, trees, ramps); `drift/game.js` holds the car handling, scoring, challenges, traffic, sound and controls.
