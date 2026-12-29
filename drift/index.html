@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Drift Island</title>
-<meta name="claude:search" content="A 3D open world car drifting game in Roman Hinglish. The player roams an island with a city, mountain road, airport, harbour and desert, slides the car for drift points, takes 30 second drift challenges, hits ramps and collects question marks. Flat low-poly cartoon look at sunset, day or night; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
+<meta name="claude:search" content="A 3D open world car drifting game in Roman Hinglish. The player roams an island with a city, mountain road, airport, harbour and desert, slides the car for drift points, takes 30 second drift challenges, hits ramps and collects question marks. Realistic cinematic look with golden evening sun, day, night or neon rain, wet road reflections and motion blur; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:L;src:url(fonts/LilitaOne-Regular.ttf)}
@@ -39,7 +39,7 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 .keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:0 0 16px;padding:0;list-style:none}
 .keys b{font-weight:400;background:#fff;border:3px solid var(--k);border-radius:9px;padding:0 8px;margin-right:6px;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.row>span{width:62px}
+.row>span{width:74px}
 .row button[aria-pressed=true]{outline:5px solid var(--t);outline-offset:2px}
 .row .txt{padding:0 16px}
 #go{width:100%;background:var(--y);font-size:32px;min-height:66px}
@@ -57,6 +57,7 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(max-width:480px){.row>span{width:100%;margin-bottom:-6px}.row{gap:9px}}
 @media(pointer:coarse) and (min-width:700px){#job{top:14px;padding-inline:150px 190px}#msg{top:38%}}
 @media(max-height:620px){#drift{top:50px!important;font-size:46px}#msg{top:132px!important;font-size:30px}}
+@media(pointer:coarse) and (max-width:400px){#pads button{width:66px;height:66px;font-size:15px}#L{left:10px}#R{left:84px}#U{right:10px;width:80px!important;height:80px!important}#H{right:98px}#N{right:14px;bottom:116px}#B{right:88px;bottom:96px}}
 </style>
 </head>
 <body class="menu">
@@ -87,9 +88,11 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
   </ul>
   <div class="row" id="paint"><span>Car</span></div>
   <div class="row" id="sky"><span>Time</span></div>
+  <div class="row" id="gfx"><span>Quality</span></div>
   <button id="go" disabled>Island ban raha hai...</button>
 </section>
 <script src="lib/three.min.js"></script>
+<script src="gfx.js"></script>
 <script src="world.js"></script>
 <script src="game.js"></script>
 </body>
