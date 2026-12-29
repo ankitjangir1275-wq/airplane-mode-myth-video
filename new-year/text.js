@@ -7,7 +7,7 @@ const css=`@font-face{font-family:D;src:url(data:font/woff2;base64,${B('../stadi
 const L=JSON.parse(fs.readFileSync('lyrics.json'));
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});fs.mkdirSync('png',{recursive:true});
 const s=async(n,h)=>{await p.setContent(`<style>${css}</style>${h}`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`png/${n}.png`,omitBackground:true})};
-for(let i=0;i<L.length;i++)for(let k=0;k<L[i].w.length;k++)await s(`l${i}_${k}`,`<div class=t style="top:1300px;font:800 122px/1.28 D;text-wrap:balance">${L[i].w.map((w,j)=>j==k?`<b>${w[0]}</b>`:w[0]).map((x,j)=>x+(j==[2,3,3,1][i]?'<br>':' ')).join('')}</div>`);
+for(let i=0;i<L.length;i++)for(let k=0;k<=L[i].w.length;k++)await s(`l${i}_${k}`,`<div class=t style="top:1300px;font:800 122px/1.28 D;text-wrap:balance">${L[i].w.map((w,j)=>j==k?`<b>${w[0]}</b>`:w[0]).map((x,j)=>x+(j==[2,3,3,1][i]?'<br>':' ')).join('')}</div>`);
 const Y=(n,c)=>`<div class=t style="top:300px;filter:drop-shadow(0 0 24px rgba(0,0,0,.45))"><div style="font:440px/1.15 A;letter-spacing:6px;color:${c};transform:scaleY(1.12)">${n}</div></div>`;
 await s('y26',Y(2026,'#fff'));await s('y27',Y(2027,'#FFD21F'));
 for(const n of [3,2,1])await s('c'+n,`<div class=t style="top:470px"><div style="font:820px/1.1 A">${n}</div></div>`);

@@ -1,6 +1,6 @@
 """New Year reel: he looks back at 2026, 3-2-1, and turns round into 2027. python3 edit.py out.mp4 | test 0,1.5,..
 Uses the renderer and clips of ../ahmedabad-fun, plus shots of the finished car reels (plates already hidden) and the stadium."""
-import os
+import os,sys
 HERE=os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE+'/../ahmedabad-fun')
 src=open('edit.py').read().split("\nLY=")[0]
 def rep(a,b):
@@ -22,6 +22,7 @@ rep("def load(c):","""def load(c):
 rep("im=grade(SRC[c][i],c)","im=SRC[c][i] if c in X else grade(SRC[c][i],c)")
 rep("drop=k==15","drop=k in(0,12)"); rep("glob.glob('png/*.png')","glob.glob('../new-year/png/*.png')"); rep("cv2.imread(f,-1).astype(np.float32) for","cv2.imread(f,-1).astype(np.float32) for")
 rep("f[4:-4]","os.path.basename(f)[:-4]"); rep("q=t-DROP; x=over(x*(.72),'big',1,pop(q)*(1+.05*u),0,560)","x=over(x*(.8),'y27' if k else 'y26',1,(1-.16*np.exp(-(t-DROP)/.05) if k else 1)*(1+.05*u),0,600)")
+MUTE='nosong' in sys.argv      # no song: plain captions, no sound track
 exec(src); os.chdir(HERE); LY=json.load(open('lyrics.json')); SONG=[(0,7.98),(21.98,32)]   # join just before the beat, so the cut drum hit is not heard
 def frame(n):
     t=n/FPS; k=max(i for i in range(len(S)-1) if S[i][0]<=t+1e-6); x=pic(k,t); s=S[k][0]
@@ -35,7 +36,9 @@ def frame(n):
     if t<8:
         for i,l in enumerate(LY):
             a=l['w'][0][1]
-            if a-.03<=t<l['end']+.02: j=max([q for q,w in enumerate(l['w']) if w[1]<=t+.02] or [0]); d=max(t-l['w'][j][1],0); x=over(x,f'l{i}_{j}',1,1+(pop(d)-1)*((.6 if i else 0) if j==0 else .25),0,1430)
+            if a-.03<=t<l['end']+.02: j=max([q for q,w in enumerate(l['w']) if w[1]<=t+.02] or [0]); d=max(t-l['w'][j][1],0)
+            if a-.03<=t<l['end']+.02 and MUTE: x=over(x,f'l{i}_{len(l["w"])}',1,1+(pop(t-a)-1)*(.6 if i else 0),0,1430)
+            elif a-.03<=t<l['end']+.02: x=over(x,f'l{i}_{j}',1,1+(pop(d)-1)*((.6 if i else 0) if j==0 else .25),0,1430)
     if 10<=t<12: x=over(x,'h1',1,pop(t-10),0,1480)
     if 12<=t<16: x=over(x,'h2',1,1+(pop((t-12)%1)-1)*.6,0,1480)
     if t>=16: x=over(x,'e1',1,pop(t-16),0,500)
@@ -54,7 +57,7 @@ if sys.argv[1]=='test':
     cv2.imwrite('test.png',np.vstack([np.hstack(fs[i:i+11]) for i in range(0,len(fs),11)]))
 elif sys.argv[1]=='sound': sound(sys.argv[2])
 else:
-    sound('mix.wav'); p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','mix.wav','-map','0:v','-map','1:a','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-t','18','-c:v','libx264','-crf','18','-preset','fast','-maxrate','20M','-bufsize','40M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
+    sound('mix.wav'); p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',*([] if MUTE else ['-i','mix.wav','-map','0:v','-map','1:a']),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-t','18','-c:v','libx264','-crf','18','-preset','fast','-maxrate','20M','-bufsize','40M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for f in pool.imap(frame,range(N),chunksize=4): p.stdin.write(f.tobytes())
     p.stdin.close(); sys.exit(p.wait())
