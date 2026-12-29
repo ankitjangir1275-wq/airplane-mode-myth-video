@@ -8,3 +8,6 @@ package-lock.json
 models/
 node_modules
 __pycache__/
+seg/
+story.js
+story.json

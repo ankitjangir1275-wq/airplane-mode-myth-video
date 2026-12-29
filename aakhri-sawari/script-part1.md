@@ -37,7 +37,7 @@ Papa: Baayein haath mein dard hai. Jabde tak ja raha hai.
 Papa: Bhaiya... seene mein... bahut dard ho raha hai!
 Abhinav: Gas ya heart attack? Aapke paas 3 second hain.
 Abhinav: Seene mein dabaav, thanda paseena, dard haath ya jabde tak jaaye, saans phoole. Ye heart attack ke sanket ho sakte hain. Gas samajh kar intezaar mat karo.
-Papa: Ghar chhod do bhaiya. Eno pi lunga, theek ho jayega.
+Papa: Ghar chhod do bhaiya. Gas ki goli kha lunga, theek ho jayega.
 Raghu: Nahi sahab. Ghar nahi. Pehle 108!
 
 ## 6. 108 (raat 1:42)

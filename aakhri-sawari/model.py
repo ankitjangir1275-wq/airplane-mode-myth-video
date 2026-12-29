@@ -56,6 +56,7 @@ def head(o):
         ball=np.linalg.norm(q-V(*EY),axis=-1)-(ER+.022);open_=ell(q,(EY[0]+.005,EY[1]-.004,.86),(.158,.098,.3))
         d=U(d,SUB(ball,open_,.03),.05);d=SUB(d,np.linalg.norm(q-V(*EY),axis=-1)-(ER+.004),.008)
         n=cap(p,(0,.2,.74),(0,-.17,.93),.06,.085);n=U(n,ell(p,(0,-.235,.95),(.108,.098,.1)),.08);n=U(n,ell(q,(.105,-.275,.86),(.068,.068,.085)),.07);n=U(n,cap(p,(0,-.32,.84),(0,-.4,.76),.03),.06)
+        if g('fem'):n=n+.022
         d=U(d,n,.11);d=SUB(d,ell(q,(.055,-.335,.90),(.032,.03,.05)),.03)
         w=q[...,0];cv=.05*(w/.2)**2
         up=ell(np.stack([w,p[...,1]-cv*.35+.012*np.cos(w*30)*(w<.1),p[...,2]+.55*w*w],-1),(0,-.525,.765),(.235,.042,.075))
@@ -92,9 +93,14 @@ def head(o):
         if g('bald'):d=SUB(d,ell(p,(0,.86,.12),(.66,.62,1.02)),.05)
         a=np.arctan2(p[...,0]-g('part',0),p[...,1]-.1) if not g('bald') else p[...,1]*2.2+z*1.6
         d=d+.004*np.sin(a*46+4*np.sin(z*5+a*2))
+        if g('back'):d=U(d,ell(p,(0,-.35,-.62),(.62,.8,.42)),.18)
+        if g('bun'):d=U(d,ell(p,(0,.12,-1.18),(.34,.33,.3)),.05)
+        if g('braid'):
+            for sx in(-1,1):
+                w=p*V(sx,1,1);d=U(d,chain(w,[((.62,-.45,-.35),.2),((.80,-1.0,-.1),.17),((.86,-1.6,.25),.15),((.82,-2.2,.42),.1)],.04)+.028*np.sin(p[...,1]*22),.06)
         if g('vol'):d=U(d,ell(p,(g('part',0)*-.4,.86,.42),(.52,.24,.42)),.14)+0
         return np.maximum(d,-(np.where(True,ell(q,(.78,.0,-.08),(.1,.2,.12)),0)))
-    hc=V(*o['hair']);mesh(hf,(-.98,-.7,-1.2),(.98,1.32,1.0),.0145,lambda P,N:hc*(1+.45*noise(P*V(1.6,.7,.35),26,5)+.12*noise(P,60,6))[:,None],o['name']+'_hair')
+    hc=V(*o['hair']);mesh(hf,(-1.1,-2.4 if g('braid') else -1.25,-1.55),(1.1,1.32,1.0),.0145,lambda P,N:hc*(1+.45*noise(P*V(1.6,.7,.35),26,5)+.12*noise(P,60,6))[:,None],o['name']+'_hair')
 def facial(o):
     hc=V(*o.get('fur',o['hair']));old=o.get('old')
     def strands(p,d,k):return d+k*np.sin(p[...,0]*70+p[...,1]*38+3*np.sin(p[...,1]*21))+k*.6*np.sin(p[...,0]*131-p[...,1]*60)
@@ -105,8 +111,11 @@ def facial(o):
         q=sym(p);b=1.15 if not old else 1
         pts=[((.0,-.415,.86),.05*b),((.1,-.43,.85),.066*b),((.22,-.485,.775),.056*b),((.34,-.575,.66),.022)]
         return strands(q,chain(q,pts,.05),.003)
+    if o.get('fem'):
+        br=lambda p:chain(p,[((.11,.235,.80),.016),((.23,.295,.775),.021),((.37,.285,.69),.015),((.48,.225,.585),.007)],.03)
     c=lambda P,N:hc*(1+.35*noise(P*V(1,.5,.5),60,4))[:,None]
-    mesh(br,(-.02,.1,.48),(.56,.4,.92),.0085,c,o['name']+'_brow');mesh(mo,(-.46,-.68,.5),(.46,-.28,1.0),.0095,c,o['name']+'_stache')
+    mesh(br,(-.02,.1,.48),(.56,.4,.92),.0085,c,o['name']+'_brow');
+    if not o.get('fem'):mesh(mo,(-.46,-.68,.5),(.46,-.28,1.0),.0095,c,o['name']+'_stache')
 def R(a,ax):
     c,s=np.cos(a),np.sin(a);return np.array({'x':[[1,0,0],[0,c,-s],[0,s,c]],'y':[[c,0,s],[0,1,0],[-s,0,c]],'z':[[c,-s,0],[s,c,0],[0,0,1]]}[ax],np.float32)
 def fold(p,s=1):return s*(.022*np.sin(p[...,1]*7+3*np.sin(p[...,0]*2.2)+p[...,2]*3)+.014*np.sin(p[...,1]*13-p[...,0]*9+2*np.sin(p[...,2]*5)))
@@ -167,7 +176,17 @@ RG=dict(name='raghu',skin=(.47,.285,.18),lip=(.40,.17,.13),hair=(.50,.49,.50),ol
  arms=[((1.13,-2.15,-.36),(1.28,-3.15,.25),(.80,-2.98,1.10)),((-1.13,-2.15,-.36),(-1.28,-3.15,.25),(-.80,-2.98,1.10))],hands=[grip((.72,-2.85,1.52),1),grip((-.72,-2.85,1.52),-1)])
 PP=dict(name='papa',skin=(.50,.30,.19),lip=(.46,.20,.16),hair=(.028,.022,.022),part=.3,vol=1,jw=1.09,jowl=1,nk=1.12,stub=(.16,.11,.09,.26),shirt=(.13,.27,.50),check=(.62,.70,.80),w=1.07,b=1.2,
  arms=[((1.2,-2.15,-.36),(1.42,-3.25,.0),(.9,-3.75,.75)),((-1.2,-2.15,-.36),(-1.45,-3.1,.2),(-.45,-2.72,.72))],hands=[onchest((.75,-3.72,.98)),onchest((.12,-2.62,.66))])
+def atear(c,side):   # hand holding a phone against the cheek
+    x,y,z=c;a=(x+side*.05,y-.42,z);b=(x+side*.07,y-.12,z+.02);wd=(0,0,.16)
+    fs=[fing((b[0],b[1],b[2]+k*.16),[(side*.02,.2,0),(-side*.05,.14,.0),(-side*.05,.09,.0)],.07) for k in(-1,-.33,.33,1)]
+    fs.append(fing((x+side*.02,y-.28,z+.2),[(-side*.02,.16,.08),(-side*.02,.15,.02)],.075))
+    return dict(palm=(a,b,wd,0),f=fs)
+lap=lambda s:grip((s*.45,-3.75,1.0),s)
+GU=dict(name='guddi',fem=1,skin=(.56,.345,.215),lip=(.58,.22,.19),hair=(.03,.02,.018),part=0,vol=1,braid=1,jw=.9,nk=.72,shirt=(.62,.16,.22),check=(.85,.62,.30),w=.80,b=.9,
+ arms=[((.92,-2.1,-.36),(1.25,-3.0,.25),(.98,-.95,.10)),((-.92,-2.1,-.36),(-1.15,-3.2,.1),(-.45,-3.85,.65))],hands=[atear((.95,-.28,.08),1),lap(-1)])
+OP=dict(name='operator',fem=1,skin=(.53,.32,.20),lip=(.56,.17,.17),hair=(.025,.018,.016),part=.2,vol=1,bun=1,jw=.93,nk=.76,shirt=(.10,.30,.36),w=.86,b=.95,
+ arms=[((.98,-2.1,-.36),(1.25,-3.2,.1),(.75,-3.8,1.0)),((-.98,-2.1,-.36),(-1.25,-3.2,.1),(-.75,-3.8,1.0))],hands=[grip((.7,-3.75,1.4),1),grip((-.7,-3.75,1.4),-1)])
 if __name__=='__main__':
     os.makedirs('models',exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
-        for r in[ex.submit(f,o) for f in(head,body,facial) for o in(RG,PP)]:r.result()
+        for r in[ex.submit(f,o) for f in(head,body,facial) for o in(RG,PP,GU,OP)]:r.result()
