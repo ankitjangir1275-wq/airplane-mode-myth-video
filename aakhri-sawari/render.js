@@ -1,10 +1,9 @@
 // node render.js test 1,2,3 -> t/*.jpg     node render.js full -> seg/NNN.mp4 (10 s pieces, 4 at a time, finished pieces are kept)
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
-(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
-const mk=async()=>{const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()=='error')console.log(m.text().slice(0,600))});await p.goto('file://'+__dirname+'/index.html');await p.evaluate(()=>ready);return p};
+(async()=>{const bs=[],mk=async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});bs.push(b);const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()=='error')console.log(m.text().slice(0,600))});await p.goto('file://'+__dirname+'/index.html');await p.evaluate(()=>ready);return p};
 const grab=(p,t,q)=>p.evaluate(([t,q])=>{draw(t);return document.getElementById('c').toDataURL('image/jpeg',q)},[t,q]).then(s=>Buffer.from(s.split(',')[1],'base64'));
 if(process.argv[2]=='test'){const p=await mk();fs.mkdirSync('t',{recursive:true});for(const f of fs.readdirSync('t'))fs.unlinkSync('t/'+f);let i=0,a=Date.now();for(const t of process.argv[3].split(','))fs.writeFileSync(`t/${String(i++).padStart(3,'0')}.jpg`,await grab(p,+t,.9));console.log('ms/frame',(Date.now()-a)/i)}
 else{const N=Math.round(JSON.parse(fs.readFileSync('story.json')).dur*24),G=240,S=Math.ceil(N/G);fs.mkdirSync('seg',{recursive:true});let next=0;
 await Promise.all([0,1,2,3].map(async()=>{const p=await mk();for(;;){let s=next++;if(s>=S)return;const f=`seg/${String(s).padStart(3,'0')}.mp4`;if(fs.existsSync(f))continue;const t0=Date.now(),ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','24','-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p','-threads','1','-f','mp4',f+'.tmp']);
 for(let i=s*G;i<Math.min(N,(s+1)*G);i++){const d=await grab(p,i/24,.95);if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();const code=await new Promise(r=>ff.on('close',r));if(code)throw Error('ffmpeg '+f);fs.renameSync(f+'.tmp',f);console.log('piece',s+1,'of',S,((Date.now()-t0)/6e4).toFixed(1),'min')}}))}
-await b.close()})();
+for(const b of bs)await b.close()})();
