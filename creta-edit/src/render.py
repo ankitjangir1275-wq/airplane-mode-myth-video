@@ -52,7 +52,7 @@ lum=P.mean(2,keepdims=True)
 BGN=(lum*.75+P*.25)
 edge=np.clip(CM-np.roll(bigblur(CM,22,4),26,0),0,1);edge*=(1-np.clip((py-1000)/80,0,1))
 CARBW=np.clip(P*1.0,0,1)
-def hero(amb,lamp,am,red,txt=None,tp=1.0,floor=1,zoom=1.0,cy=.47,f=0,par=0,reveal=0):
+def hero(amb,lamp,am,red,txt=None,tp=1.0,floor=1,zoom=1.0,cy=.47,f=0,par=0,reveal=0,cx=.5):
     """relit photo. amb: ambient on car, lamp: headlight power, am: amber power, red: back glow"""
     bl,rd=np.array([1.15,.95,.8],'f4'),np.array([.10,.06,1.],'f4')
     bg=BGN*(.05+.10*amb)*bl
@@ -65,9 +65,9 @@ def hero(amb,lamp,am,red,txt=None,tp=1.0,floor=1,zoom=1.0,cy=.47,f=0,par=0,revea
     bg=bg+BGN*FLOOR[...,None]*np.array([1.,.96,.9],'f4')*lamp*1.0*floor+BGN*rd*red*FLOOR[...,None]*.5
     if txt is not None:
         g=np.zeros((PH,PW,1),'f4')
-        for a,cx,cyy,col,o in txt:
-            put(bg,a,col,cx*k,cyy*k,o);
-            put(g,a,(1,),cx*k,cyy*k,o,True)
+        for a,tx,cyy,col,o in txt:
+            put(bg,a,col,tx*k,cyy*k,o);
+            put(g,a,(1,),tx*k,cyy*k,o,True)
         bg+=bigblur(g[...,0],45)[...,None]*rd*.9
     car=CARBW*(amb*np.array([1.06,1.,.97],'f4'))+edge[...,None]*rd*red*.9+CARBW*rd*red*.10
     car=car*(1-LAMP[...,None]*(1-min(1,.25+lamp))*.6)
@@ -75,7 +75,7 @@ def hero(amb,lamp,am,red,txt=None,tp=1.0,floor=1,zoom=1.0,cy=.47,f=0,par=0,revea
     im=im+((DRL*1.0+GD*.62)[...,None]*np.array([1.,.96,.92],'f4')+STREAK[...,None]*np.array([1.,.7,.55],'f4')*.55+(PRJ*.9+GP*.35)[...,None]*np.array([.95,1.,1.],'f4'))*lamp
     im=im+(AMB*.8+GA*.55)[...,None]*np.array([.05,.45,1.],'f4')*am
     if reveal>0:im=im*(1-reveal)+P*reveal
-    s=H/PH*zoom;M=np.float32([[s,0,W/2-PW*s/2],[0,s,H/2-(cy*PH)*s-(0.5-cy)*H*1.0]])
+    s=H/PH*zoom;M=np.float32([[s,0,W/2-PW*s*cx],[0,s,H/2-(cy*PH)*s-(0.5-cy)*H*1.0]])
     M[1,2]=min(0,max(H-PH*s,M[1,2]));return cv2.warpAffine(im.astype('f4'),M,(W,H),flags=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)
 # ---------- footage ----------
 from functools import lru_cache
