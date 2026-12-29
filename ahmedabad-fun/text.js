@@ -13,4 +13,6 @@ await s('big',`<div class=t style="top:330px;filter:drop-shadow(0 0 26px rgba(25
 await s('moj',`<div class=t style="top:1330px"><div style="font:172px/1.08 A">MOJ PADI<br><span style="color:#FFE11A">GAI!</span></div></div>`);
 await s('e1',`<div class=t style="top:250px"><div style="font:112px/1.1 A">AMDAVAD MA</div><div style="font:184px/1.12 A;color:#FFE11A;white-space:nowrap">MOJ PADI GAI!</div></div>`);
 await s('e2',`<div class=t style="top:1370px"><div style="font:800 88px/1.15 G;text-transform:none">તમે કોની સાથે જશો?</div><div style="font:62px/1.3 A;color:#120a2e;background:#FFE11A;display:inline-block;padding:4px 34px 8px;border-radius:18px;margin-top:22px">US DOST KO TAG KARO</div></div>`);
+await s('s_hook',`<div class=t style="top:1290px"><div style="font:112px/1.14 A">AAKE YE NAHI KIYA</div><div style="font:150px/1.14 A;color:#FFE11A;white-space:nowrap">TOH KYA KIYA?</div></div>`);
+await s('s_end',`<div class=t style="top:1350px"><div style="font:800 92px/1.15 G;text-transform:none">તમે કોની સાથે જશો?</div><div style="font:74px/1.3 A;color:#120a2e;background:#FFE11A;display:inline-block;padding:4px 36px 10px;border-radius:18px;margin-top:18px">YE REEL US DOST KO BHEJO</div></div>`);
 await b.close()})()
