@@ -1,0 +1,13 @@
+// Titles, cards and star row as transparent PNGs
+const {chromium}=require('playwright'),fs=require('fs');const B=p=>fs.readFileSync(p).toString('base64');
+const css=`@font-face{font-family:A;src:url(data:font/ttf;base64,${B('../ahmedabad-fun/fonts/Anton-Regular.ttf')})}*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:transparent;color:#fff;font-family:A;text-align:center;text-transform:uppercase}
+.o{paint-order:stroke fill;-webkit-text-stroke:22px #16040f}.g{fill:url(#g)}.card{position:absolute;left:0;top:1370px;transform:skewX(-8deg);transform-origin:left;text-align:left}.card i{display:inline-block;font-style:normal;background:#ff3d8b;color:#16040f;font-size:50px;line-height:1;padding:12px 26px 16px 70px}.card u{display:block;text-decoration:none;width:max-content;background:#16040f;font-size:118px;line-height:1.05;padding:10px 44px 18px 66px}`;
+const title=(t,s,y,c='')=>`<svg width=1080 height=1920 style="position:absolute;left:0;top:0"><defs><linearGradient id=g x1=0 y1=0 x2=0 y2=1><stop offset=.12 stop-color="#fff0c2"/><stop offset=.45 stop-color="#ffb13d"/><stop offset=.95 stop-color="#ff2f86"/></linearGradient></defs><g transform="translate(540 ${y}) scale(1 1.28)"><text text-anchor=middle font-family=A font-size=${s} stroke="#16040f" stroke-width=30 stroke-linejoin=round paint-order="stroke" fill="url(#g)">${t}</text></g>${c}</svg>`;
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});fs.mkdirSync('png',{recursive:true});
+const s=async(n,h)=>{await p.setContent(`<style>${css}</style>${h}`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`png/${n}.png`,omitBackground:true})};
+await s('title',title('AMDAVAD',272,560));await s('end',title('AMDAVAD',272,1080));
+await s('pass',title('MISSION PASSED!',138,1430,`<text x=540 y=1590 text-anchor=middle font-family=A font-size=96 stroke="#16040f" stroke-width=20 stroke-linejoin=round paint-order=stroke fill="#fff">RESPECT +</text>`));
+const C={boss:['Player 1','Amdavad ka king'],ride:['Garage','C-Class'],ride2:['Garage','Mini Countryman'],city:['Location','Amdavad by night'],river:['Location','Sabarmati river'],mis:['Mission','Fafda dhoondo'],party:['Bonus','Moj level 100']};
+for(const k in C)await s(k,`<div class=card><i>${C[k][0]}</i><u>${C[k][1]}</u></div>`);
+for(let k=0;k<=5;k++)await s('star'+k,`<div style="position:absolute;right:54px;top:210px;white-space:nowrap">${[0,1,2,3,4].map(i=>`<svg width=74 height=74 viewBox="-12 -12 24 24"><path d="M0-10 2.9-3.4 10-2.9 4.6 1.8 6.3 8.9 0 5 -6.3 8.9 -4.6 1.8 -10-2.9 -2.9-3.4Z" fill="${i<k?'#ffd34d':'rgba(255,240,250,.38)'}" stroke="#16040f" stroke-width=2.2 stroke-linejoin=round /></svg>`).join('')}</div>`);
+await b.close()})()

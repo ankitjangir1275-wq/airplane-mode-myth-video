@@ -45,6 +45,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `night-cars/`: 13 s car reel cut to a reference edit (parallax whips, wheel match cuts, cinema strip). Put your own media in `night-cars/clips/`, run `select_shots.py`, then `edit.py`. For the red Mercedes reel run `fuse_live.py`, then `mercedes.py`. For the green Mini reel run `fuse_live.py 105446 live_mini.npy 68`, then `mini.py`. Media is not in the repo. `cyber_prep.py` and `cyberster.py` make the black and white MG Cyberster reel from one clip.
 - `defender-photo-reel/`: 16 s Land Rover Defender reel from Wikimedia Commons photos, where each photo opens through a headlight, wheel or screen. Run `cut.py`, `prep.py`, then `reel.py`. Photo credits are in `CREDITS.md`.
 - `new-year/`: 18 s "2026 to 2027" New Year reel with its own Hindi song. Uses the clips of `ahmedabad-fun/`, `night-cars/` and `stadium/`; run `node text.js`, then `python3 edit.py new-year-2027.mp4`.
+- `gta-poster/`: 16 s "AMDAVAD" reel drawn like a game poster from the clips of `ahmedabad-fun/` and `night-cars/`. Run `grab.py`, `mask.py isnet.onnx`, `look.py`, `node text.js`, then `python3 edit.py gta-amdavad.mp4`. No sound; cuts sit on 120 BPM.
 
 ## Brand
 
