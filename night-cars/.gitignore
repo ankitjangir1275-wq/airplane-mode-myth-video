@@ -2,6 +2,6 @@ clips/
 sel/
 mask/
 *.mp4
-test.png
+test*.png
 __pycache__/
 *.npy
