@@ -42,6 +42,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `chandravilas-promo/`: 31 s vertical restaurant promo with a Gujarati song and sung-word captions. Put the clips in `clips/`, then run `node text.js` and `python3 edit.py chandravilas-promo.mp4`.
 - `ahmedabad-fun/`: 26 s vertical "Amdavad ma moj padi gai" reel, cut to its own song, with the title standing behind the person at the drop. Needs the photos and clips in `clips/`; run `mask.py` (cut-outs), `node text.js`, then `python3 edit.py ahmedabad-fun.mp4`.
 - `stadium/`: 26 s Hindi party-song reel about the Narendra Modi Stadium, Ahmedabad (`prep.py`, `node text.js`, then `edit.py out.mp4`; the source clip is not in the repo)
+- `night-cars/`: 13 s car reel cut to a reference edit (parallax whips, wheel match cuts, cinema strip). Put your own media in `night-cars/clips/`, run `select_shots.py`, then `edit.py`. Media is not in the repo.
 
 ## Brand
 
