@@ -9,4 +9,4 @@ npm run -s build
 python3 audio.py
 node render.js full        # delete seg/ first if the picture changed
 ls seg/*.mp4 | sed "s/.*/file '&'/" > l.txt
-ffmpeg -y -loglevel error -f concat -safe 0 -i l.txt -i mix.wav -c:v libx264 -crf 21 -preset fast -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" -c:a aac -b:a 192k -movflags +faststart -shortest "$out"
+ffmpeg -y -loglevel error -f concat -safe 0 -i l.txt -i mix.wav -vf hqdn3d=1.5:1.5:3:3 -c:v libx264 -b:v 3400k -maxrate 7000k -bufsize 14000k -preset fast -pix_fmt yuv420p -af "loudnorm=I=-14:TP=-2:LRA=11,aresample=48000" -c:a aac -b:a 192k -movflags +faststart -shortest "$out"
