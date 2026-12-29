@@ -43,11 +43,12 @@ def M(k,n,car):
     if S[k][1]=='cab1' and car: th*=0; tx*=.15
     # turn, zoom and lean about the point where the car meets the road, so it stays planted
     cx,cy=W/2,base; co,si=np.cos(th)*z,np.sin(th)*z; T=np.float64([[co,-si+sh,0],[si,co,0]]); T[:,2]=[cx+tx-T[0,0]*(cx+260)-T[0,1]*(cy+260),cy-T[1,0]*(cx+260)-T[1,1]*(cy+260)]; return T
-def render(k,n):
+def render(k,n,mid=None):
     I,A,B,_=R[k]; v0,v1=motion(k,n-.35),motion(k,n+.35); q=int(np.clip(abs(v1-v0)*46,1,13)); x=np.zeros((H,W,3),np.float32); c=np.zeros((H,W,4),np.float32); has=A.max()>.1
     for j in range(q):
         t=n+(-.35+.7*(j+.5)/q if q>1 else 0); x+=cv2.warpAffine(B,M(k,t,0),(W,H),flags=1,borderMode=cv2.BORDER_REFLECT_101)
     x/=q
+    if mid: x=mid(x)
     if has:
         qc=max(1,q//3)
         for j in range(qc): t=n+(-.35+.7*(j+.5)/qc if qc>1 else 0); m=M(k,t,1); a=cv2.warpAffine(A,m,(W,H)); c[...,:3]+=cv2.warpAffine(I,m,(W,H),borderMode=cv2.BORDER_REPLICATE)*a[...,None]; c[...,3]+=a
@@ -71,6 +72,8 @@ def frame(n):
         R[k]=prep(k)
     x=render(k,n)
     if 250<=n<263: x=fly(x,n)
+    return grade(x,n)
+def grade(x,n):
     y=np.clip(x/255,0,1); l=(y@np.float32([.11,.59,.3]))[...,None]; y=l+(y-l)*1.10; y=np.clip(y,0,1); y=y*.45+.55*y*y*(3-2*y)                 # punchy, slightly matte
     y+=(1-l)**2*np.float32([.030,.018,-.012])+l*l*np.float32([-.035,0,.02]); y=.018+y*.965; x=y*255*VIG
     hi=cv2.GaussianBlur(cv2.resize(np.maximum(x-200,0),(270,480),interpolation=3),(0,0),7); x+=cv2.resize(hi,(W,H))*.35

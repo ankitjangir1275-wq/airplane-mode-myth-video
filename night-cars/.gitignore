@@ -4,3 +4,4 @@ mask/
 *.mp4
 test.png
 __pycache__/
+*.npy
