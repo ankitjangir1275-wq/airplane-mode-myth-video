@@ -43,6 +43,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `ahmedabad-fun/`: 26 s vertical "Amdavad ma moj padi gai" reel, cut to its own song, with the title standing behind the person at the drop. Needs the photos and clips in `clips/`; run `mask.py` (cut-outs), `node text.js`, then `python3 edit.py ahmedabad-fun.mp4`.
 - `stadium/`: 26 s Hindi party-song reel about the Narendra Modi Stadium, Ahmedabad (`prep.py`, `node text.js`, then `edit.py out.mp4`; the source clip is not in the repo)
 - `night-cars/`: 13 s car reel cut to a reference edit (parallax whips, wheel match cuts, cinema strip). Put your own media in `night-cars/clips/`, run `select_shots.py`, then `edit.py`. For the red Mercedes reel run `fuse_live.py`, then `mercedes.py`. For the green Mini reel run `fuse_live.py 105446 live_mini.npy 68`, then `mini.py`. Media is not in the repo. `cyber_prep.py` and `cyberster.py` make the black and white MG Cyberster reel from one clip.
+- `defender-photo-reel/`: 16 s Land Rover Defender reel from Wikimedia Commons photos, where each photo opens through a headlight, wheel or screen. Run `cut.py`, `prep.py`, then `reel.py`. Photo credits are in `CREDITS.md`.
 
 ## Brand
 

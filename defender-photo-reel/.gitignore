@@ -1,0 +1,5 @@
+photos/
+cache/
+*.mp4
+test*.png
+__pycache__/
