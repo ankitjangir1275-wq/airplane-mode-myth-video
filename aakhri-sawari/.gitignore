@@ -1,0 +1,10 @@
+node_modules/
+scene.bundle.js
+part*.mp4
+l.txt
+mix.wav
+t/
+package-lock.json
+models/
+node_modules
+__pycache__/

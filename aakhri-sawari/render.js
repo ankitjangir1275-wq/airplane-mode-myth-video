@@ -1,0 +1,8 @@
+// node render.js test 1,2,3  -> t/*.jpg      node render.js full [part] -> part0..3.mp4
+const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
+const mk=async()=>{const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>{if(m.type()=='error')console.log(m.text().slice(0,600))});await p.goto('file://'+__dirname+'/index.html');await p.evaluate(()=>ready);return p};
+const grab=(p,t,q)=>p.evaluate(([t,q])=>{draw(t);return document.getElementById('c').toDataURL('image/jpeg',q)},[t,q]).then(s=>Buffer.from(s.split(',')[1],'base64'));
+if(process.argv[2]=='test'){const p=await mk();fs.mkdirSync('t',{recursive:true});for(const f of fs.readdirSync('t'))fs.unlinkSync('t/'+f);let i=0,a=Date.now();for(const t of process.argv[3].split(','))fs.writeFileSync(`t/${String(i++).padStart(3,'0')}.jpg`,await grab(p,+t,.9));console.log('ms/frame',(Date.now()-a)/i)}
+else{const N=600,n=4;await Promise.all([...Array(n).keys()].filter(w=>process.argv[3]==null||w==process.argv[3]).map(async w=>{const a=Math.floor(N*w/n),z=Math.floor(N*(w+1)/n),p=await mk(),ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','24','-i','-','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p','-threads','1',`part${w}.mp4`]);for(let i=a;i<z;i++){const d=await grab(p,i/24,.95);if(!ff.stdin.write(d))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('part',w,'done')}))}
+await b.close()})();
