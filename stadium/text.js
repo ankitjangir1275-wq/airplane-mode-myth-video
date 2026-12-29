@@ -11,12 +11,11 @@ const L=JSON.parse(fs.readFileSync('lyrics.json'));
 const s=async(n,h)=>{await p.setContent(`<style>${css}</style>${h}`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:`png/${n}.png`,omitBackground:true})};
 for(let i=0;i<L.length;i++)for(let k=0;k<L[i].w.length;k++)await s(`l${i}_${k}`,`<div class="c ${L[i].big?'h':''}"><p>${L[i].w.map((w,j)=>j==k?`<b>${w[0]}</b>`:j>k?`<span class=off>${w[0]}</span>`:w[0]).join(' ')}</p></div>`);
 await s('cap',`<div class=t style="top:270px;font-size:84px">लोगों की क्षमता</div>`);
-await s('s_KOHLI',`<div class=t style="top:850px;font-size:80px;line-height:1.14">IPL 2025 की ट्रॉफी<br><span style="color:#FFC400">यहीं जीती!</span></div>`);
-await s('s_ROHIT',`<div class=t style="top:850px;font-size:80px;line-height:1.14">पाकिस्तान के खिलाफ़ 86 रन<br><span style="color:#FFC400">वर्ल्ड कप 2023</span></div>`);
-await s('s_BUMRAH',`<div class=t style="top:850px;font-size:80px;line-height:1.14">पाकिस्तान के 2 विकेट, 19 रन<br><span style="color:#FFC400">प्लेयर ऑफ़ द मैच</span></div>`);
-await s('s_GILL',`<div class=t style="top:850px;right:540px;left:10px;font-size:78px;line-height:1.14"><span style="color:#FFC400">126*</span><br>T20 इंटरनेशनल</div>`);
-await s('s_HARDIK',`<div class=t style="top:850px;left:540px;right:10px;font-size:64px;line-height:1.14"><span style="color:#FFC400">17 रन, 3 विकेट</span><br>IPL फ़ाइनल 2022</div>`);
+await s('acre',`<div class=t style="top:190px;font-size:84px">एकड़ का इलाका</div>`);
+await s('pit',`<div class=t style="top:150px;font-size:84px">11 पिच</div>`);
+await s('soil',`<div class=t style="top:640px;font-size:70px"><span style="color:#FF7A45">6 लाल</span> + 5 काली मिट्टी</div>`);
+await s('ipl',`<div class=t style="top:190px;font-size:76px;line-height:1.14">IPL फ़ाइनल 2022 के दर्शक<br><span style="color:#FFC400">गिनीज़ वर्ल्ड रिकॉर्ड</span></div>`);
 await s('met',`<div class=t style="top:1230px;font-size:128px;line-height:1.12">मेट्रो से<br><span style="color:#FFC400">ऐसा नज़ारा!</span></div>`);
 await s('e1',`<div class=t style="top:260px;font-size:150px;line-height:1.05">नरेंद्र मोदी<br><span style="color:#FFC400">स्टेडियम</span></div>`);
-await s('e2',`<div class=t style="top:1260px"><div style="font-size:120px;line-height:1.15">अहमदाबाद</div><div style="font-size:72px;-webkit-text-stroke:0;background:#E0200A;display:inline-block;padding:8px 36px 0;border-radius:18px;margin-top:20px">आपका फेवरेट कौन? कमेंट करो</div></div>`);
+await s('e2',`<div class=t style="top:1260px"><div style="font-size:120px;line-height:1.15">अहमदाबाद</div><div style="font-size:72px;-webkit-text-stroke:0;background:#E0200A;display:inline-block;padding:8px 36px 0;border-radius:18px;margin-top:20px">यहाँ मैच देखा है? कमेंट करो</div></div>`);
 await b.close()})()
