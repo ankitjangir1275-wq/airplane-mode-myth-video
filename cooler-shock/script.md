@@ -36,7 +36,7 @@ The ending stays open: no text, no click, no Part 2.
 - Touching the person may pass the current through you: https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html
 - Get a medical check after a shock, even if the person seems fine: same Mayo Clinic page.
 - 112 is India's emergency number.
-- The hand that will not let go (muscles clamping) still needs a source before the voice is made.
+- The hand cannot let go because the current clamps the finger muscles, until the current stops: https://pmc.ncbi.nlm.nih.gov/articles/PMC2763825 and https://workforce.libretexts.org/Bookshelves/Electronics_Technology/Electric_Circuits_I_-_Direct_Current_(Kuphaldt)/03%3A_Electrical_Safety/3.02%3A_Physiological_Effects_of_Electricity
 
 ## Package
 
