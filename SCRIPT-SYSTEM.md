@@ -24,6 +24,11 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 ## Hook, middle, ending
 
 - **Hook:** the question in big text on frame 1, with the danger already in the picture.
+  - Frame 1 is the most dangerous moment of the story, already happening: a terrified face very close, with the threat visible in the same frame. No build-up.
+  - Second 0-1 has a hard sound and a sudden movement towards the camera. The camera changes at least once by second 3.
+  - Hook text: two very short lines, about five words, situation in white, question in yellow. Danger words elsewhere are red and hit on the beat.
+  - Second 3-7 brings a NEW danger, never background or history. On the space Short about half the viewers left between second 4 and 7, where "Saal 1977..." began.
+  - Something changes on screen every 1.5-2.5 s.
 - **Middle:** a danger meter or counter on screen; every wrong idea pushes it up, every right step brings it down.
 - **Ending:** as soon as the solution is done, a new problem appears. Hold on it while a suspense sound builds (low drone, heartbeat, rising strings), then the picture slowly fades to black and the sound fades with it over about 2-3 s. No text on the ending: never write "PHIR KYA HUA?" or anything else; the viewer should think it alone.
 
@@ -41,6 +46,7 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 
 - [ ] Who is it for, and what one problem?
 - [ ] Is the hook specific, and is danger or curiosity visible in frame 1?
+- [ ] Does second 3-7 bring a new danger instead of background?
 - [ ] Do spoken and text hooks add to each other?
 - [ ] Is there value before the CTA?
 - [ ] Can the viewer do the solution today?
