@@ -1,6 +1,6 @@
 # Highway trap: sadak par gira aadmi
 
-Status: script only, waiting for approval. Goal: **shares**. Length: about 46 s. Cast: Papa, Mummy, Chintu, Pinky, a new taxi driver, the man on the road (silent), 112 operator, narrator (Abhinav). Set: night highway, inside and outside a taxi (reuse the taxi and road from `aakhri-sawari/`, with a new driver, not Raghu).
+Status: made. `highway-trap-4k.mp4` (2160x3840) and `highway-trap-1080.mp4`. Goal: **shares**. Length: 48 s. Cast: Papa, Mummy, Chintu, Pinky, a new taxi driver, the man on the road (silent), 112 operator, narrator (Abhinav). Set: night highway, inside and outside a taxi (built in `set.js`; the driver is new, not Raghu).
 
 - **Problem:** on an empty road at night, a kind person gets out to help and walks into a robbery.
 - **Insight:** you can help without getting out: 112 with the location reaches a real victim too.
