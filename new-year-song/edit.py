@@ -62,6 +62,7 @@ def frame(n):
     if i==len(S)-2:
         d=t-S[i][0]; x=over(x,'end2',sm((d-.34)/.12),1+.12*np.exp(-max(d-.34,0)/.09),0,600)
         x=x*(1-m)+raw*m; x=over(x,'end1',sm((d-.02)/.15))
+        if 'name' in PN: o=sm((d-.45)/.25); x=over(x*(1-(1-LOW)*o),'name',o,1,18*(1-o))
     return np.clip(x+np.random.default_rng(n).normal(0,1.5,(H,W,1)),0,255).astype(np.uint8)
 if __name__=='__main__':
     if sys.argv[1]=='test':
