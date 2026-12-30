@@ -1,6 +1,6 @@
-# Raat ko gas ki smell: light jalaoge?
+# Gas leak: Dadi kahan hai? (Part 1)
 
-Goal: **shares**. Length: about 38 s. Cast: Papa, Mummy, Chintu, Pinky, narrator (Abhinav). Set: the night kitchen from `burn-first-aid-3d/`.
+Goal: **shares**. Length: 45 s. Cast: Papa, Mummy, Chintu, Pinky, Dadi, 1906 operator, narrator (Abhinav). Set: the night kitchen from `burn-first-aid-3d/`.
 
 ## Strategy
 
@@ -14,12 +14,12 @@ Scores are our judgement, not data.
 
 - **Insight:** the danger is not only the gas, it is the switch your hand goes to first.
 - **New belief:** smell gas, touch no switch.
-- **Promise:** know in 38 seconds what to do first when gas leaks.
+- **Promise:** know in under a minute what to do first when gas leaks.
 
 ## Hooks
 
 - **Spoken:** Papa: "Gas ki smell aa rahi hai! Ruko, light jalata hoon!"
-- **Text:** YE SWITCH DABAOGE?
+- **Text:** GAS LEAK! YE SWITCH DABAOGE?
 - **Why this pair:** Papa does what most of us would do, and the text makes the viewer decide.
 - Spare: "Raat ke 2 baje... gas ki smell!" / "Is ghar mein sabse khatarnaak cheez ye switch hai." / "Papa, haath hatao switch se!"
 
@@ -32,20 +32,23 @@ Scores are our judgement, not data.
 | 5-8 | **Abhinav:** Sirf ek switch, aur poore kitchen mein aag lag sakti hai! | | Papa imagines a fireball, then back | boom, silence |
 | 8-13 | **Abhinav:** Kyunki switch dabate hi andar chhoti si chingaari ban sakti hai. Aur gas ko bas wahi chahiye! | CHINGAARI | Camera goes inside the switch, spark in slow motion | electric zap |
 | 13-16 | **Mummy:** Toh exhaust fan chala doon? | EXHAUST FAN? | Mummy proud, hand to the fan switch | whoosh |
-| 16-18 | **Abhinav:** Galat! Wo bhi switch hai! | GALAT ✗ | Stamp, Mummy sheepish | buzzer |
+| 16-18 | **Abhinav:** Wo bhi switch hai! | EXHAUST FAN ✗ | Struck out, Mummy sheepish | buzzer |
 | 18-20 | **Chintu:** Toh main maachis... | MAACHIS?! | All three turn to Chintu, eyes wide | gasp |
 | 20-21 | **Sab:** CHINTUUU! | GALAT ✗ | Fast zoom, tilted camera | shout |
-| 21-29 | **Pinky:** Regulator band karo! Khidki-darwaze kholo! Sab bahar jao! Aur bahar se 1906 par call karo! | 1 REGULATOR ✓ 2 KHIDKI ✓ 3 BAHAR ✓ 4 CALL 1906 ✓ | One quick shot per step, haze clears, stars outside | ticks |
-| 29-32 | **Papa:** Aur light? **Pinky:** Subah, Papa! | | Family outside under the stars, Papa in vest | small laugh |
-| 32-38 | **Abhinav:** Ye video us ghar mein bhejo, jahan raat ko sabse pehle koi yahi bolta hai... | USKO BHEJO | Zoom into Papa's eyes, back to frame 1 | hiss returns |
+| 21-29 | (not spoken: action and ticks only) | 1 REGULATOR ✓ 2 KHIDKI ✓ 3 BAHAR ✓ 4 CALL 1906 ✓ | One quick shot per step, haze clears, stars outside | ticks |
+| 29-36 | **1906:** LPG helpline, boliye? **Mummy:** Hamare ghar mein gas leak ho rahi hai! **1906:** Sab log bahar hain na? | LPG HELPLINE 1906 | Mummy on the phone outside; her eyes stop | keys, ring, line noise |
+| 36-39 | **Chintu:** Papa... Dadi kahan hain?! | | Chintu counts, everyone turns, Papa runs back | music stops, low sting |
+| 39-42 | **Dadi:** Arre... itna andhera kyun hai? | KHATRA meter climbs | Dadi, half asleep, walks to the switch | slow slippers, heartbeat |
+| 42-44 | **Papa** (from outside): MAA! NAHI! | KHATRA full | Extreme close-up, finger on the switch | riser, click |
+| 44-45 | | PHIR KYA HUA? | Black | one low hit |
 
-The last line runs into Papa's "Gas ki smell aa rahi hai!".
+Part 2 must answer what happened to Dadi.
 
 ## Package
 
-- **Title:** Gas ki smell aaye toh light jalaoge? 😱 #shorts
+- **Title:** Gas Leak: Sab Bahar, Par Dadi Kahan Hai? 😱 #shorts
 - **Cover text:** YE SWITCH DABAOGE?
-- **Pinned comment:** Sach batao, aap pehle kya karte: light, fan ya khidki? 👇
+- **Pinned comment:** Dadi ne switch dabaya ya nahi? Kya lagta hai? 👇 Part 2 mein pata chalega!
 - **Caption:**
 
   Raat ko gas ki smell aaye, toh sabse pehle kya karoge? 😱
@@ -58,12 +61,6 @@ The last line runs into Papa's "Gas ki smell aa rahi hai!".
 - **Hashtags:** #gasleak #lpg #safety #whatif #hindifacts
 - **Search phrases:** gas leak hone par kya kare, gas ki smell aaye to kya kare, lpg leak helpline, 1906 helpline, gas cylinder leak, gas leak light switch, kitchen safety hindi, lpg safety tips hindi, gas leak exhaust fan, cylinder safety
 - **Spare endings:** "Aapke ghar mein regulator raat ko band hota hai?" / "1906 abhi phone mein save karo." / "Agli baar smell aaye, toh haath kahan jayega?"
-
-## Check (our own estimate, out of 10)
-
-Hook 9, relevance 9, clarity 9, value 9, specific 9, retention 8, original 7, CTA 8, follow potential 7, overall 8.
-
-Fixed after the first draft: the matchstick joke breaks up two explanations in a row; countdown dropped to save 3 s; "poora ghar udd jayega" softened to a claim we can support.
 
 ## Sources
 

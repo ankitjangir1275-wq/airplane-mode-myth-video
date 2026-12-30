@@ -1,0 +1,9 @@
+
+// ink: normals, depth and an id per material are rendered to a float target; lines are drawn where they jump
+const inkM=new THREE.ShaderMaterial({uniforms:{id:{value:0}},side:THREE.DoubleSide,vertexShader:'varying vec3 n;varying float d;void main(){n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);d=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'varying vec3 n;varying float d;uniform float id;void main(){vec3 q=normalize(n);gl_FragColor=vec4(q.xy,id,d);}'});inkM.isInk=true;
+const RTk=new THREE.WebGLRenderTarget(W*Q,H*Q,{type:THREE.FloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+const qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qm=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:{value:RTk.texture},px:{value:new THREE.Vector2(1/W/Q,1/H/Q)},w:{value:1.25*Q}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float w;
+float E(vec2 o){vec4 a=texture2D(t,v+o*px),b=texture2D(t,v-o*px),c=texture2D(t,v);float m=min(a.w,b.w);float dd=abs(a.w+b.w-2.*c.w)/max(m,.5);float e=smoothstep(.010,.028,dd);e=max(e,step(.5,abs(a.z-b.z)));e=max(e,smoothstep(.75,1.15,distance(a.xy,b.xy))*.8);return e;}
+void main(){float e=0.;for(int i=0;i<8;i++){float a=float(i)*.3927;vec2 d=vec2(cos(a),sin(a));e+=max(E(d*w),E(d*w*.5)*.0);}e=smoothstep(.12,.62,e/8.);gl_FragColor=vec4(.045,.025,.06,e*.92);}`});const qmesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),qm);qmesh.frustumCulled=false;qs.add(qmesh);
+const ids=new Map();function prep(s){s.traverse(o=>{if(!(o.isMesh||o.isSprite))return;let m=o.material,k=o.userData.ink??!(m.transparent||o.isSprite||m.isMeshBasicMaterial&&!m.map);o.layers.set(k?0:2);if(!ids.has(m))ids.set(m,ids.size+1);let id=ids.get(m);o.onBeforeRender=(r,s,c,g,q)=>{if(q.isInk){q.uniforms.id.value=id;q.uniformsNeedUpdate=true}}})}
+

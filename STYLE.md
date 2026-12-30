@@ -20,6 +20,12 @@ Every new short for the channel uses the same look, captions, characters, animat
 - **Captions:** Nunito 900, `Name: ` in the speaker's colour, current word yellow. Question card top left with wrong answers struck out, counter top right.
 - **Voices (ElevenLabs):** Papa `KJoVndFL5L6d6P19lOUk`, Mummy `bbVWMUlw1NDnUfF7QeBO`, Chintu `e7ZLhtmSbbkWc2nP51X6`, Pinky `nUX4UWK0Tf1qh5zvFZWR`, narrator `CN4msnMKzFPXMXxNFGVA`.
 
+- **Movement:** whole bodies walk, run, grab, pull and crouch (`act()` and `go()` in `gas-leak/shots.js`). Nobody just stands and talks.
+- **Colour:** old gold film grade (`gas-leak/end.js`), warm highlights, dark green-blue shadows, light grain.
+- **Sound:** one sound for every visible action (`gas-leak/audio.py`). Footsteps come from the animation (`node render.js steps`). Music follows the mood: horror, comedy, action, silence.
+- **Dadi** (`gas-leak/people.js`), voice `wSMP2ehaozb5I36yi8vg`. LPG or 108 operator voice `diwmCoikrXSjiTKbIHz9`.
+- **Ending:** suspense and a cut to black, not a loop. See SCRIPT-SYSTEM.md.
+
 ## New video
 
 1. Put it in its own folder with copies of `scene.html`, `render.js`, `audio.py`, `build.sh` and the font.

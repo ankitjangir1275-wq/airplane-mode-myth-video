@@ -1,0 +1,10 @@
+node_modules
+models/
+seg/
+t/
+*.bundle.js
+env.js
+overlay.gen.js
+mix.wav
+l.txt
+__pycache__
