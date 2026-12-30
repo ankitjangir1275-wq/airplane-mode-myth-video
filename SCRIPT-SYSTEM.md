@@ -30,7 +30,7 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
   - Second 3-7 brings a NEW danger, never background or history. On the space Short about half the viewers left between second 4 and 7, where "Saal 1977..." began.
   - Something changes on screen every 1.5-2.5 s.
 - **Middle:** a danger meter or counter on screen; every wrong idea pushes it up, every right step brings it down.
-- **Ending:** as soon as the solution is done, a new problem appears. Hold on it while a suspense sound builds (low drone, heartbeat, rising strings), then the picture slowly fades to black and the sound fades with it over about 2-3 s. No text on the ending: never write "PHIR KYA HUA?" or anything else; the viewer should think it alone.
+- **Ending and replay:** 35-40 s in all, fast. As soon as the solution is done, a new problem appears; the last shot brings the story back to the danger of frame 1, with the same picture, camera and speed, so the last line leads into the first line and the video replays without a visible seam. Sound (heartbeat, rising strings) climbs right across the join: no fade, no black, no silence. No text on the ending: never write "PHIR KYA HUA?" or anything else; the viewer should think it alone.
 
 - **On-screen list:** never read it aloud and never announce "ab ye karo". Wrong ideas get struck out and right steps get a tick while the action goes on without a pause. No countdowns.
 
@@ -52,5 +52,5 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 - [ ] Can the viewer do the solution today?
 - [ ] Does the CTA match the goal?
 - [ ] Does it stop on a new danger, with nobody standing around after the job is done?
-- [ ] Does it close slowly on a suspense sound, with no ending text and no mention of a Part 2?
+- [ ] Is it 35-40 s, and does the last frame, line and sound run into the first without a seam, with no ending text and no mention of a Part 2?
 - [ ] Is every fact sourced?

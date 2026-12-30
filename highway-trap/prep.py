@@ -15,5 +15,5 @@ for f,a,b,o,s in T['lines']:
     w=[q for q in W[f] if a-.05<=q[1]<b];R=[g.split() for g in s.split('/')];n=sum(map(len,R));assert n==len(w),(s,n,len(w));i=0
     for g in R:CAP.append(dict(who=f.upper().rstrip('2'),end=round(w[i+len(g)-1][2]+o,2),g=[[t,round(w[i+k][1]+o,2)] for k,t in enumerate(g)]));i+=len(g)
 CAP.sort(key=lambda c:c['g'][0][1])
-open('env.js','w').write('const ENV='+json.dumps(E)+';\nconst CAPDATA='+json.dumps(CAP)+'.map(c=>Object.assign(c.g,{who:c.who,end:c.end}));')
+open('env.js','w').write('const WARP='+open('warp.json').read()+';\n'+'const ENV='+json.dumps(E)+';\nconst CAPDATA='+json.dumps(CAP)+'.map(c=>Object.assign(c.g,{who:c.who,end:c.end}));')
 for c in CAP:print(c['g'][0][1],c['end'],c['who'],' '.join(t for t,_ in c['g']))

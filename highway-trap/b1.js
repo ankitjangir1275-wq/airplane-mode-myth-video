@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {V3,PI,S,C,cl,lp,sst,rnd,phys,skin,mesh,group,ball,tube,person,CAST} from './people.js';
-const W=1080,H=1920,D=48,K='#15132b',Y='#ffcf33',RD='#ff5147',GR='#2fc77d';
+const W=1080,H=1920,D=1148/30,K='#15132b',Y='#ffcf33',RD='#ff5147',GR='#2fc77d';
 const pr=(t,a,b)=>cl((t-a)/(b-a)),eo=k=>1-(1-k)**3,eio=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2,pop=(t,a,d=.35)=>{let k=pr(t,a,a+d);return k<=0?0:1+2.2*(k-1)**3+1.2*(k-1)**2};
 const R=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBuffer:true});const Q=+(new URLSearchParams(location.search).get('q')||1);R.setPixelRatio(1);R.setSize(W*Q,H*Q);document.getElementById('c').width=W*Q;document.getElementById('c').height=H*Q;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.setClearColor(0,0);R.autoClear=false;
 const cam=new THREE.PerspectiveCamera(30,W/H,.1,60);
