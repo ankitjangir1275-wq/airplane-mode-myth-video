@@ -159,7 +159,7 @@ function create(canvas) {
     let src = C, w = W, h = H; for (let i = 0; i < 4; i++) { f.down.uniforms.t.value = src; f.down.uniforms.px.value.set(1 / w, 1 / h); f.down.uniforms.cut.value = i ? 0 : .95; const t = rt['b' + i]; pass(f.down, t); src = t.texture; w = t.width; h = t.height; }
     for (let i = 3; i > 0; i--) { const t = rt['b' + i]; f.up.uniforms.t.value = t.texture; f.up.uniforms.px.value.set(1 / t.width, 1 / t.height); pass(f.up, rt['b' + (i - 1)]); }
     vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); F.inv.value.copy(vp).invert(); F.prev.value.copy(first ? vp : prev); prev.copy(vp); first = false;
-    F.tC.value = C; F.tA.value = rt.ao.texture; F.tB.value = rt.b0.texture; F.tR.value = rt.ray.texture; F.apx.value.set(1 / rt.ao.width, 1 / rt.ao.height); F.time.value = U.uTime.value; F.blur.value = Q.blur && !o.cut ? .62 * Math.min(1.5, (1 / 60) / Math.max(dt, .004)) : 0; pass(f.film, null);
+    F.tC.value = C; F.tA.value = rt.ao.texture; F.tB.value = rt.b0.texture; F.tR.value = rt.ray.texture; F.apx.value.set(1 / rt.ao.width, 1 / rt.ao.height); F.time.value = U.uTime.value; F.blur.value = Q.blur && !o.cut ? .62 * (1 - .85 * (o.sharp || 0)) * Math.min(1.5, (1 / 60) / Math.max(dt, .004)) : 0; pass(f.film, null);
   }
   return { gl, dome, Q, size, sky, render };
 }

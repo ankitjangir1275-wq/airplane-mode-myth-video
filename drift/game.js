@@ -82,11 +82,21 @@ addEventListener('keyup', e => MAPK[e.code] && keys.delete(MAPK[e.code]));
 const letGo = () => { keys.clear(); for (const k in pad) pad[k] = 0; };
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 for (const k of ['L', 'R', 'U', 'B', 'H', 'N']) { const b = $(k), up = () => { pad[k] = 0; b.classList.remove('d'); }; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} pad[k] = 1; b.classList.add('d'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault(); }
-// drag anywhere on the picture to look around; the view swings back behind the car once you drive on
-const look2 = { id: null, x: 0, y: 0, yaw: 0, tilt: 0, rest: 9 };
-cv.onpointerdown = e => { if (look2.id !== null || !playing) return; look2.id = e.pointerId; look2.x = e.clientX; look2.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} };
-cv.onpointermove = e => { if (e.pointerId !== look2.id) return; const k = 3.6 / Math.max(420, Math.min(innerWidth, 900)); look2.yaw -= (e.clientX - look2.x) * k; look2.tilt = cl(look2.tilt + (e.clientY - look2.y) * k, -1, 1.15); look2.x = e.clientX; look2.y = e.clientY; look2.rest = 0; };
-cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => { if (e.pointerId === look2.id) { look2.id = null; look2.rest = 0; } }; cv.oncontextmenu = e => e.preventDefault();
+// drag anywhere on the picture to look around. The finger sets where the view should go (ty, tt) and the view glides
+// there (yaw, tilt); a flick carries on a little; once you drive on it swings back behind the car
+const look2 = { id: null, x: 0, y: 0, ty: 0, tt: 0, yaw: 0, tilt: 0, vx: 0, vy: 0, rest: 9, live: false, rate: 0 }, TILT = [-.62, .95];
+const lookEnd = e => { if (e.pointerId !== look2.id) return; look2.id = null; look2.rest = 0; if (performance.now() - look2.at > 70) look2.vx = look2.vy = 0; };
+cv.onpointerdown = e => { if (look2.id !== null || !playing) return; Object.assign(look2, { id: e.pointerId, x: e.clientX, y: e.clientY, vx: 0, vy: 0, live: false, at: performance.now() }); look2.ty = look2.yaw; look2.tt = look2.tilt; try { cv.setPointerCapture(e.pointerId); } catch {} };
+cv.onpointermove = e => { const L = look2; if (e.pointerId !== L.id) return; let dx = e.clientX - L.x, dy = e.clientY - L.y; if (!L.live) { const h = Math.hypot(dx, dy); if (h < 5) return; L.live = true; dx *= 1 - 5 / h; dy *= 1 - 5 / h; } // a plain touch must not nudge the view
+  const now = performance.now(), t = Math.max(.008, (now - L.at) / 1000), ax = -dx * .0048, ay = dy * .003; L.ty += ax; L.tt = cl(L.tt + ay, ...TILT); L.vx = lp(L.vx, cl(ax / t, -5, 5), .5); L.vy = lp(L.vy, cl(ay / t, -2, 2), .5); L.x = e.clientX; L.y = e.clientY; L.at = now; };
+cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = lookEnd; cv.oncontextmenu = e => e.preventDefault();
+function lookStep(dt) {
+  const L = look2, y0 = L.yaw; if (L.id === null) {
+    L.rest += dt; const f = Math.exp(-dt * 6); L.ty += L.vx * dt; L.tt = cl(L.tt + L.vy * dt, ...TILT); L.vx *= f; L.vy *= f;
+    if (st.spd > 3 && L.rest > .9) { const k = 1 - Math.exp(-dt * 3.2 * sm(.9, 2.1, L.rest)), turn = Math.round(L.ty / (2 * PI)) * 2 * PI; L.ty += (turn - L.ty) * k; L.tt -= L.tt * k; } // the pull starts softly and takes the short way round
+  }
+  const k = 1 - Math.exp(-dt * 20); L.yaw += (L.ty - L.yaw) * k; L.tilt += (L.tt - L.tilt) * k; L.rate = Math.abs(L.yaw - y0) / dt;
+}
 function readInput() {
   let s = (on('R') ? 1 : 0) - (on('L') ? 1 : 0), g = on('U') ? 1 : 0, b = on('B') ? 1 : 0, h = on('H'), n = on('N');
   const p = navigator.getGamepads?.()?.[0]; if (p?.connected && p.buttons.length > 7) { if (Math.abs(p.axes[0]) > .12) s = p.axes[0]; g = Math.max(g, p.buttons[7].value); b = Math.max(b, p.buttons[6].value); h = h || p.buttons[0].pressed; n = n || p.buttons[1].pressed; }
@@ -210,19 +220,20 @@ function effects(dt) {
 }
 
 // ---- camera
-let shakeT = 0; const cp = new V3(), ct = new V3(); let ca0 = START.a;
-function snapCam() { ca0 = st.a; look2.yaw = look2.tilt = 0; camera(1); }
+let shakeT = 0; const cp = new V3(), ct = new V3(); let ca0 = START.a, boom = 99, seatY = 6;
+// how far the camera can go from the car in one direction before it meets a wall
+function room(sx, sz, far) { let t = far; for (const o of World.solids(st.x, st.z)) { if (!o.w) continue; const w = o.w + .6, d = o.d + .6, x = st.x - o.x, z = st.z - o.z; if (Math.abs(x) < w && Math.abs(z) < d) continue; const ax = (-w - x) / sx, bx = (w - x) / sx, az = (-d - z) / sz, bz = (d - z) / sz, a = Math.max(Math.min(ax, bx), Math.min(az, bz)), b = Math.min(Math.max(ax, bx), Math.max(az, bz)); if (a <= b && a > 0) t = Math.min(t, a); } return t; }
+function snapCam() { ca0 = st.a; Object.assign(look2, { ty: 0, tt: 0, yaw: 0, tilt: 0, vx: 0, vy: 0, rest: 9 }); boom = 99; seatY = st.y; camera(1); }
 function camera(dt) {
+  lookStep(dt);
   const back = st.vx * Math.sin(st.a) + st.vz * Math.cos(st.a) < -2, mv = st.spd > 5 && !back ? Math.atan2(st.vx, st.vz) : st.a; let d = mv - st.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const want = st.a + cl(d, -1, 1) * .62; let e = want - ca0; e = Math.atan2(Math.sin(e), Math.cos(e)); ca0 += e * (1 - Math.exp(-dt * 5));
   const tall = cam.aspect < .8 ? 1.35 : 1, D = [6.3, 10.5, -.1][camMode] * (camMode < 2 ? tall : 1) + (camMode < 2 ? st.spd * .035 : 0), Hh = [2.15, 4.4, 1.32][camMode], a = (camMode === 2 ? st.a : ca0) + look2.yaw;
-  if (look2.id === null && (look2.rest += dt) > 1.4 && st.spd > 3) { const f = Math.exp(-dt * 2.4); look2.yaw = Math.atan2(Math.sin(look2.yaw), Math.cos(look2.yaw)) * f; look2.tilt *= f; }
-  // tilting moves the camera on a ball around the car; below road level it looks up at the sky instead
-  let dist = D, high = Hh, up = 0; if (camMode < 2) { const e0 = Math.atan2(Hh - .95, D), R = Math.hypot(Hh - .95, D), el = e0 + look2.tilt; let r = R; up = Math.max(0, .06 - el); const ce = Math.max(el, .06);
-    if (Math.abs(look2.yaw) > .3) for (; r > 2.8; r -= .5) { const X = st.x - Math.sin(a) * r * Math.cos(ce), Z = st.z - Math.cos(a) * r * Math.cos(ce); let hit = false; for (const o of World.solids(X, Z)) if (o.w && Math.abs(X - o.x) < o.w + .5 && Math.abs(Z - o.z) < o.d + .5) hit = true; if (!hit) break; }
-    dist = r * Math.cos(ce); high = .95 + r * Math.sin(ce); } else up = -look2.tilt;
-  cp.set(st.x - Math.sin(a) * dist, st.y + high, st.z - Math.cos(a) * dist); cp.y = Math.max(cp.y, World.ground(cp.x, cp.z) + 1.3);
-  const k = camMode === 2 || dt >= 1 ? 1 : 1 - Math.exp(-dt * 14); cam.position.set(cp.x, lp(cam.position.y, cp.y, k), cp.z);
-  const ah = 6 * cl(1 - Math.abs(look2.tilt) * 1.2) + .01, ahead = camMode === 2 ? 6 : up ? 6 : ah; ct.set(st.x + Math.sin(a) * ahead, st.y + (camMode === 2 ? 1.25 : .95) + Math.tan(cl(up, -1.1, 1.1)) * (dist + ahead), st.z + Math.cos(a) * ahead); if (shakeT > 0) { shakeT -= dt; cam.position.x += (Math.random() - .5) * shakeT; cam.position.y += (Math.random() - .5) * shakeT; } cam.lookAt(ct);
+  // the camera rides on a ball around the car. Going below road level turns smoothly into looking up at the sky
+  let dist = D, high = Hh, up = -look2.tilt, ahead = 6; if (camMode < 2) { const e0 = Math.atan2(Hh - .95, D), R = Math.hypot(Hh - .95, D), soft = e => .1 * Math.log(1 + Math.exp((.08 - e) / .1)), el = e0 + look2.tilt; up = soft(el) - soft(e0); const ce = el + up;
+    const flat = R * Math.cos(ce), free = Math.max(2.6, room(-Math.sin(a) || 1e-6, -Math.cos(a) || 1e-6, flat)) / flat; boom = Math.min(1, boom); boom += (free - boom) * (1 - Math.exp(-dt * (free < boom ? 14 : 2.5))); // in quickly at a wall, out again slowly
+    dist = flat * boom; high = .95 + R * Math.sin(ce) * lp(1, boom, .5); ahead = 6 * (1 - sm(0, .85, look2.tilt)) + .01; }
+  seatY += (st.y - seatY) * (camMode === 2 || dt >= 1 ? 1 : 1 - Math.exp(-dt * 14)); cam.position.set(st.x - Math.sin(a) * dist, seatY + high, st.z - Math.cos(a) * dist); cam.position.y = Math.max(cam.position.y, World.ground(cam.position.x, cam.position.z) + .9);
+  ct.set(st.x + Math.sin(a) * ahead, st.y + (camMode === 2 ? 1.25 : .95) + Math.tan(up) * (dist + ahead), st.z + Math.cos(a) * ahead); if (shakeT > 0) { shakeT -= dt; cam.position.x += (Math.random() - .5) * shakeT; cam.position.y += (Math.random() - .5) * shakeT; } cam.lookAt(ct);
   const fov = (cam.aspect < .8 ? 72 : 60) + cl(st.spd / 60) * 12 + (st.boost ? 6 : 0); cam.fov += (fov - cam.fov) * (1 - Math.exp(-dt * 4)); cam.updateProjectionMatrix();
 }
 
@@ -300,7 +311,7 @@ function frame(ms) {
   // the shadow area sits ahead of the car and moves in whole texels, so edges do not crawl
   const fx = cam.position.x, fz = cam.position.z; ct.set(0, 0, -1).applyQuaternion(cam.quaternion); sp3.set(st.x + ct.x * 48, st.y, st.z + ct.z * 48); sr.set(sunDir.z, 0, -sunDir.x).normalize(); su.crossVectors(sunDir, sr); const tx = 2 * SH / sun.shadow.mapSize.x, a = sp3.dot(sr), b = sp3.dot(su); sp3.addScaledVector(sr, Math.round(a / tx) * tx - a).addScaledVector(su, Math.round(b / tx) * tx - b); sun.target.position.copy(sp3); sun.position.copy(sp3).addScaledVector(sunDir, 340);
   if (Q.tier > 1) world.grow(fx + ct.x * 34, fz + ct.z * 34); world.lod(cam.position, [0, .55, .75, 1][Q.tier]); for (const c of traffic) { const d = Math.hypot(c.x - fx, c.z - fz); c.m.visible = d < 700; c.b.visible = d < 260 && SKIES[save.sky].night === 1; }
-  const gy = World.grid(st.x, st.z) + .12; planeY += (gy - planeY) * (Math.abs(gy - planeY) > 3 ? 1 : .25); Gfx.rain.material.uniforms.cv.value.set(st.vx, 0, st.vz); sound(); G.render(scene, cam, dt, { plane: planeY, hide: [...hideRefl, world.grass, ...world.small, ...traffic.filter(c => Math.hypot(c.x - st.x, c.z - st.z) > 110).map(c => c.m)] });
+  const gy = World.grid(st.x, st.z) + .12; planeY += (gy - planeY) * (Math.abs(gy - planeY) > 3 ? 1 : .25); Gfx.rain.material.uniforms.cv.value.set(st.vx, 0, st.vz); sound(); G.render(scene, cam, dt, { sharp: cl(look2.rate / 1.2), plane: planeY, hide: [...hideRefl, world.grass, ...world.small, ...traffic.filter(c => Math.hypot(c.x - st.x, c.z - st.z) > 110).map(c => c.m)] });
 }
 
 // ---- start; a page update mid-drive puts the car back where it was
