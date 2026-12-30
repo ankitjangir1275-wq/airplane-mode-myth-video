@@ -6,16 +6,17 @@ try { save = { ...save, ...JSON.parse(localStorage.getItem('drift-island') || '{
 const store = () => { try { localStorage.setItem('drift-island', JSON.stringify(save)); } catch {} };
 const PAINT = [['Laal', '#c4160f'], ['Peela', '#e8a200'], ['Neela', '#0c4fb8'], ['Hara', '#0e6b3c'], ['Safed', '#e4e6e8'], ['Kaala', '#15161a']];
 const SKIES = [ // sun and sky colours light everything: warm low sun, cold blue fill from above
-  { n: 'Shaam', top: '#3f6ba6', mid: '#93a9c4', low: '#f0bd8a', gnd: '#6b5a48', fog: '#d3ab8a', fd: .00062, sun: '#ffb878', si: 4.4, dir: [-.86, .25, -.34], sky: 1.25, env: 1, glow: 1.1, disc: 26, cloud: .52, stars: 0, night: .12, wet: 0, ex: 1.12, bloom: .42, rays: 1.15, warm: 1 },
-  { n: 'Din', top: '#2a68b8', mid: '#7fb0dc', low: '#cfdfe8', gnd: '#6f6a58', fog: '#b4c9d8', fd: .00042, sun: '#fff0d8', si: 4.2, dir: [.48, .68, -.4], sky: .95, env: .8, glow: .6, disc: 30, cloud: .5, stars: 0, night: 0, wet: 0, ex: .82, bloom: .35, rays: .5, warm: .7 },
-  { n: 'Raat', top: '#0a1430', mid: '#16264e', low: '#3a3f63', gnd: '#15161c', fog: '#1c2440', fd: .0011, sun: '#9db8ff', si: .9, dir: [.5, .5, -.55], sky: 1.5, env: 1, glow: .3, disc: 5, cloud: .42, stars: 1, night: 1, wet: .12, ex: 1.45, bloom: .6, rays: .4, warm: .9 },
-  { n: 'Baarish', top: '#0c1424', mid: '#1b2740', low: '#4c4a66', gnd: '#15161c', fog: '#2a3044', fd: .0042, sun: '#8fa6d8', si: .5, dir: [.4, .6, -.5], sky: 1.9, env: 1, glow: 0, disc: 0, cloud: .95, stars: 0, night: 1, wet: 1, rain: 1, ex: 1.6, bloom: .7, rays: 0, warm: .9 },
+  { n: 'Shaam', top: '#3f6ba6', mid: '#93a9c4', low: '#f0bd8a', gnd: '#6b5a48', fog: '#d3ab8a', fd: .00062, sun: '#ffb878', si: 4.2, hemi: .75, dir: [-.86, .25, -.34], sky: 1.25, env: 1, glow: 1.1, disc: 26, cloud: .5, thick: 1, atm: .4, cl: 2.6, ca: .75, haze: .0011, shade: .3, stars: 0, night: .12, wet: 0, ex: 1.12, bloom: .42, rays: 1.15, warm: 1 },
+  { n: 'Din', top: '#2a68b8', mid: '#7fb0dc', low: '#cfdfe8', gnd: '#6f6a58', fog: '#b4c9d8', fd: .00042, sun: '#fff0d8', si: 3.1, hemi: .6, dir: [.48, .68, -.4], sky: .95, env: .8, glow: .6, disc: 30, cloud: .5, thick: 1.1, atm: .45, cl: 1.9, ca: .95, haze: .0004, shade: .42, stars: 0, night: 0, wet: 0, ex: .82, bloom: .35, rays: .5, warm: .7 },
+  { n: 'Raat', top: '#0a1430', mid: '#16264e', low: '#3a3f63', gnd: '#15161c', fog: '#1c2440', fd: .0011, sun: '#9db8ff', si: .42, hemi: .3, dir: [.5, .5, -.55], sky: 1.5, env: 1, glow: .3, disc: 5, cloud: .42, thick: .8, atm: 0, cl: .3, ca: .5, haze: .0016, shade: 0, stars: 1, night: 1, wet: .12, ex: 1.45, bloom: .6, rays: .4, warm: .9 },
+  { n: 'Baarish', top: '#0c1424', mid: '#1b2740', low: '#4c4a66', gnd: '#15161c', fog: '#2a3044', fd: .0042, sun: '#8fa6d8', si: .4, hemi: .5, dir: [.4, .6, -.5], sky: 1.9, env: 1, glow: 0, disc: 0, cloud: .9, thick: 1.5, atm: 0, cl: .15, ca: 1.25, haze: .003, shade: 0, stars: 0, night: 1, wet: 1, rain: 1, ex: 1.6, bloom: .7, rays: 0, warm: .9 },
 ];
 
 // ---- renderer, light and sky
 const cv = $('view'), G = Gfx.create(cv), gl = G.gl, Q = G.Q, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .3, 4200); scene.fog = new THREE.FogExp2('#d3ab8a', .0006);
 const TIERS = ['Auto', 'Low', 'Medium', 'High']; let maxR = 1; Q.blur = !calm;
 const sun = new THREE.DirectionalLight('#fff', 1), SH = 95; sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -SH, right: SH, top: SH, bottom: -SH, near: 10, far: 700 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .12; scene.add(sun, sun.target, G.dome, Gfx.points, Gfx.rain);
+const hemi = new THREE.HemisphereLight('#fff', '#443c34', 0); scene.add(hemi); // extra light from the open sky for streets in shade
 const lamp = new THREE.SpotLight('#ffe6bd', 0, 75, .5, .75, 1.2); scene.add(lamp, lamp.target);
 function fit() { G.size(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
 function quality(t) { save.gfx = t; Q.tier = t || (touch ? 2 : 3); maxR = [0, 1, 1.35, 1.75][Q.tier]; Q.ratio = Math.min(maxR, devicePixelRatio || 1); const n = [0, 1024, 2048, 2048][Q.tier]; sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = Q.tier === 3 ? 2.6 : 1.8; if (world) world.grass.visible = Q.tier > 1; fit(); }
@@ -23,7 +24,7 @@ addEventListener('resize', fit);
 
 let world, car, look; const sunDir = new V3(), snap = new V3(), sr = new V3(), su = new V3();
 quality(save.gfx);
-function setSky(i) { save.sky = i; const s = SKIES[i]; scene.environment = G.sky(s); scene.fog.color.set(s.fog).multiplyScalar(s.sky); scene.fog.density = s.fd; sun.color.set(s.sun); sun.intensity = s.si; sunDir.set(...s.dir).normalize(); world.setNight(s.night); lamp.intensity = s.night === 1 ? 5.5 : 0; if (look) look.beams.visible = s.night === 1; }
+function setSky(i) { save.sky = i; const s = SKIES[i]; scene.environment = G.sky(s); scene.fog.color.set(s.fog).multiplyScalar(s.sky); scene.fog.density = s.fd; sun.color.set(s.sun); sun.intensity = s.si; hemi.color.set(s.mid).multiplyScalar(s.sky); hemi.intensity = s.hemi; sunDir.set(...s.dir).normalize(); world.setNight(s.night); lamp.intensity = s.night === 1 ? 5.5 : 0; if (look) look.beams.visible = s.night === 1; }
 
 // ---- car model. It faces +z; wheels sit at y = 0.
 // Bodies are smooth skins stretched over cross-sections, then merged so that a whole car is a handful of draws.
@@ -51,15 +52,15 @@ const CAR = {
   head: merge(both(s => [bx(.32, .05, .1, s * .6, .57, 2.09, .3, s * .42), bx(.26, .025, .1, s * .62, .51, 2.12, .3, s * .42)])),
   wheels: merge(AX.map(([x, z]) => [tyreG, mat4(x, .36, z)])), rims: merge(AX.map(([x, z]) => [rimG, mat4(x, .36, z)])),
 };
-const cp1 = (o, phys) => Gfx.patch(phys ? new THREE.MeshPhysicalMaterial(o) : new THREE.MeshStandardMaterial(o), 'car');
+const cp1 = (o, phys) => Gfx.patch(phys ? new THREE.MeshPhysicalMaterial(o) : new THREE.MeshStandardMaterial(o), phys ? 'paint' : 'car');
 const CM = { glass: { color: '#0a0d10', roughness: .06, metalness: .2, envMapIntensity: 1.3 }, dark: { color: '#141518', roughness: .55, side: THREE.DoubleSide }, metal: { color: '#c8cacd', roughness: .22, metalness: 1 }, rubber: { color: '#17171a', roughness: .92 }, rim: { color: '#9a9da3', roughness: .3, metalness: .95 } };
 const shared = {}; const plate = () => World.canvasTex(256, 64, c => { c.fillStyle = '#e9e9e4'; c.fillRect(0, 0, 256, 64); c.strokeStyle = '#222'; c.lineWidth = 4; c.strokeRect(4, 4, 248, 56); c.fillStyle = '#16181c'; c.font = '44px L'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WHAT IF?', 128, 35); });
 function makeCar(color, hero) {
-  const g = new THREE.Group(), body = new THREE.Group(), M = (n, o, phys) => hero ? cp1(o, phys) : (shared[n] = shared[n] || new THREE.MeshStandardMaterial(o)), add = (ge, m, p = body, sh = true) => { const o = new THREE.Mesh(ge, m); o.castShadow = sh; o.receiveShadow = sh && hero; p.add(o); return o; };
-  const po = { color, roughness: .32, metalness: .35, side: THREE.DoubleSide, envMapIntensity: 1.15 }, paint = hero ? cp1({ ...po, clearcoat: 1, clearcoatRoughness: .04 }, true) : new THREE.MeshStandardMaterial(po), tail = hero ? cp1({ color: '#400', emissive: '#ff1408', emissiveIntensity: 1.4 }) : M('tail', { color: '#400', emissive: '#ff1408', emissiveIntensity: 2 });
+  const g = new THREE.Group(), body = new THREE.Group(), M = (n, o, phys) => hero ? cp1(o, phys) : (shared[n] = shared[n] || Gfx.std(o)), add = (ge, m, p = body, sh = true) => { const o = new THREE.Mesh(ge, m); o.castShadow = sh; o.receiveShadow = sh && hero; p.add(o); return o; };
+  const po = { color, roughness: .32, metalness: .35, side: THREE.DoubleSide, envMapIntensity: 1.15 }, paint = hero ? cp1({ ...po, clearcoat: 1, clearcoatRoughness: .04 }, true) : Gfx.patch(new THREE.MeshPhysicalMaterial({ ...po, clearcoat: 1, clearcoatRoughness: .08 }), 'plain'), tail = hero ? cp1({ color: '#400', emissive: '#ff1408', emissiveIntensity: 1.4 }) : M('tail', { color: '#400', emissive: '#ff1408', emissiveIntensity: 2 });
   add(CAR.paint, paint); add(CAR.glass, M('glass', CM.glass), body, false); add(CAR.dark, M('dark', CM.dark), body, hero); add(CAR.metal, M('metal', CM.metal), body, false); add(CAR.tail, tail, body, false); add(CAR.head, M('head', { color: '#dfe6ea', emissive: '#fff1d6', emissiveIntensity: hero ? 1.6 : 3 }), body, false); g.add(body);
   const rub = M('rubber', CM.rubber), rim = M('rim', CM.rim); let wheels = [];
-  if (hero) { const pl = add(new THREE.PlaneGeometry(.44, .11), cp1({ map: plate(), roughness: .5 }), body, false); pl.position.set(0, .5, -2.262); pl.rotation.set(.0, PI, 0); wheels = AX.map(([x, z]) => { const o = new THREE.Group(), q = new THREE.Group(); add(tyreG, rub, q); add(rimG, rim, q, false); add(discG, M('metal2', { ...CM.metal, roughness: .5 }), o, false); o.add(q); q.name = 'spin'; o.children.reverse(); o.position.set(x, .36, z); g.add(o); return o; }); } else { add(CAR.wheels, rub, g); add(CAR.rims, rim, g, false); }
+  if (hero) { const pl = add(new THREE.PlaneGeometry(.44, .11), cp1({ map: plate(), roughness: .5 }), body, false); pl.position.set(0, .5, -2.262); pl.rotation.set(.0, PI, 0); wheels = AX.map(([x, z]) => { const o = new THREE.Group(), q = new THREE.Group(); add(tyreG, rub, q); add(rimG, rim, q, false); const cal = add(new THREE.BoxGeometry(.09, .2, .1), M('cal', { color: '#d8590c', roughness: .35 }), o, false); cal.position.set(0, .06, -.16); add(discG, M('metal2', { ...CM.metal, roughness: .5 }), o, false); o.add(q); q.name = 'spin'; o.children.reverse(); o.position.set(x, .36, z); g.add(o); return o; }); } else { add(CAR.wheels, rub, g); add(CAR.rims, rim, g, false); }
   const beams = new THREE.Group(); { const bg = new THREE.ConeGeometry(hero ? 2.4 : 1.8, hero ? 17 : 11, 20, 1, true); bg.translate(0, hero ? -8.5 : -5.5, 0); bg.rotateX(-PI / 2 + .035); const bm = hero || !shared.beam ? Gfx.beamMat('#ffe4b4', hero ? .75 : .5) : shared.beam; if (!hero) shared.beam = bm; for (const s of [-1, 1]) { const o = new THREE.Mesh(bg, bm); o.position.set(s * .6, .56, 2.16); o.rotation.y = s * .05; beams.add(o); } g.add(beams); }
   g.rotation.order = 'YXZ'; return { g, body, wheels, paint, tail, beams };
 }
@@ -81,6 +82,11 @@ addEventListener('keyup', e => MAPK[e.code] && keys.delete(MAPK[e.code]));
 const letGo = () => { keys.clear(); for (const k in pad) pad[k] = 0; };
 addEventListener('blur', letGo); document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
 for (const k of ['L', 'R', 'U', 'B', 'H', 'N']) { const b = $(k), up = () => { pad[k] = 0; b.classList.remove('d'); }; b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} pad[k] = 1; b.classList.add('d'); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = up; b.oncontextmenu = e => e.preventDefault(); }
+// drag anywhere on the picture to look around; the view swings back behind the car once you drive on
+const look2 = { id: null, x: 0, y: 0, yaw: 0, tilt: 0, rest: 9 };
+cv.onpointerdown = e => { if (look2.id !== null || !playing) return; look2.id = e.pointerId; look2.x = e.clientX; look2.y = e.clientY; try { cv.setPointerCapture(e.pointerId); } catch {} };
+cv.onpointermove = e => { if (e.pointerId !== look2.id) return; const k = 3.6 / Math.max(420, Math.min(innerWidth, 900)); look2.yaw -= (e.clientX - look2.x) * k; look2.tilt = cl(look2.tilt + (e.clientY - look2.y) * k, -1, 1.15); look2.x = e.clientX; look2.y = e.clientY; look2.rest = 0; };
+cv.onpointerup = cv.onpointercancel = cv.onlostpointercapture = e => { if (e.pointerId === look2.id) { look2.id = null; look2.rest = 0; } }; cv.oncontextmenu = e => e.preventDefault();
 function readInput() {
   let s = (on('R') ? 1 : 0) - (on('L') ? 1 : 0), g = on('U') ? 1 : 0, b = on('B') ? 1 : 0, h = on('H'), n = on('N');
   const p = navigator.getGamepads?.()?.[0]; if (p?.connected && p.buttons.length > 7) { if (Math.abs(p.axes[0]) > .12) s = p.axes[0]; g = Math.max(g, p.buttons[7].value); b = Math.max(b, p.buttons[6].value); h = h || p.buttons[0].pressed; n = n || p.buttons[1].pressed; }
@@ -205,13 +211,18 @@ function effects(dt) {
 
 // ---- camera
 let shakeT = 0; const cp = new V3(), ct = new V3(); let ca0 = START.a;
-function snapCam() { ca0 = st.a; camera(1); }
+function snapCam() { ca0 = st.a; look2.yaw = look2.tilt = 0; camera(1); }
 function camera(dt) {
   const back = st.vx * Math.sin(st.a) + st.vz * Math.cos(st.a) < -2, mv = st.spd > 5 && !back ? Math.atan2(st.vx, st.vz) : st.a; let d = mv - st.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const want = st.a + cl(d, -1, 1) * .62; let e = want - ca0; e = Math.atan2(Math.sin(e), Math.cos(e)); ca0 += e * (1 - Math.exp(-dt * 5));
-  const tall = cam.aspect < .8 ? 1.35 : 1, D = [6.3, 10.5, -.1][camMode] * (camMode < 2 ? tall : 1) + (camMode < 2 ? st.spd * .035 : 0), Hh = [2.15, 4.4, 1.32][camMode], a = camMode === 2 ? st.a : ca0;
-  cp.set(st.x - Math.sin(a) * D, st.y + Hh, st.z - Math.cos(a) * D); cp.y = Math.max(cp.y, World.ground(cp.x, cp.z) + 1.3);
+  const tall = cam.aspect < .8 ? 1.35 : 1, D = [6.3, 10.5, -.1][camMode] * (camMode < 2 ? tall : 1) + (camMode < 2 ? st.spd * .035 : 0), Hh = [2.15, 4.4, 1.32][camMode], a = (camMode === 2 ? st.a : ca0) + look2.yaw;
+  if (look2.id === null && (look2.rest += dt) > 1.4 && st.spd > 3) { const f = Math.exp(-dt * 2.4); look2.yaw = Math.atan2(Math.sin(look2.yaw), Math.cos(look2.yaw)) * f; look2.tilt *= f; }
+  // tilting moves the camera on a ball around the car; below road level it looks up at the sky instead
+  let dist = D, high = Hh, up = 0; if (camMode < 2) { const e0 = Math.atan2(Hh - .95, D), R = Math.hypot(Hh - .95, D), el = e0 + look2.tilt; let r = R; up = Math.max(0, .06 - el); const ce = Math.max(el, .06);
+    if (Math.abs(look2.yaw) > .3) for (; r > 2.8; r -= .5) { const X = st.x - Math.sin(a) * r * Math.cos(ce), Z = st.z - Math.cos(a) * r * Math.cos(ce); let hit = false; for (const o of World.solids(X, Z)) if (o.w && Math.abs(X - o.x) < o.w + .5 && Math.abs(Z - o.z) < o.d + .5) hit = true; if (!hit) break; }
+    dist = r * Math.cos(ce); high = .95 + r * Math.sin(ce); } else up = -look2.tilt;
+  cp.set(st.x - Math.sin(a) * dist, st.y + high, st.z - Math.cos(a) * dist); cp.y = Math.max(cp.y, World.ground(cp.x, cp.z) + 1.3);
   const k = camMode === 2 || dt >= 1 ? 1 : 1 - Math.exp(-dt * 14); cam.position.set(cp.x, lp(cam.position.y, cp.y, k), cp.z);
-  ct.set(st.x + Math.sin(a) * 6, st.y + (camMode === 2 ? 1.25 : .95), st.z + Math.cos(a) * 6); if (shakeT > 0) { shakeT -= dt; cam.position.x += (Math.random() - .5) * shakeT; cam.position.y += (Math.random() - .5) * shakeT; } cam.lookAt(ct);
+  const ah = 6 * cl(1 - Math.abs(look2.tilt) * 1.2) + .01, ahead = camMode === 2 ? 6 : up ? 6 : ah; ct.set(st.x + Math.sin(a) * ahead, st.y + (camMode === 2 ? 1.25 : .95) + Math.tan(cl(up, -1.1, 1.1)) * (dist + ahead), st.z + Math.cos(a) * ahead); if (shakeT > 0) { shakeT -= dt; cam.position.x += (Math.random() - .5) * shakeT; cam.position.y += (Math.random() - .5) * shakeT; } cam.lookAt(ct);
   const fov = (cam.aspect < .8 ? 72 : 60) + cl(st.spd / 60) * 12 + (st.boost ? 6 : 0); cam.fov += (fov - cam.fov) * (1 - Math.exp(-dt * 4)); cam.updateProjectionMatrix();
 }
 
@@ -288,7 +299,7 @@ function frame(ms) {
   const t = ms / 1000 * .035; world.flyer.position.set(Math.cos(t) * 900, 230, Math.sin(t) * 900); world.flyer.rotation.set(0, -t, .15, 'YXZ'); world.mark.rotation.y += dt * .5;
   // the shadow area sits ahead of the car and moves in whole texels, so edges do not crawl
   const fx = cam.position.x, fz = cam.position.z; ct.set(0, 0, -1).applyQuaternion(cam.quaternion); sp3.set(st.x + ct.x * 48, st.y, st.z + ct.z * 48); sr.set(sunDir.z, 0, -sunDir.x).normalize(); su.crossVectors(sunDir, sr); const tx = 2 * SH / sun.shadow.mapSize.x, a = sp3.dot(sr), b = sp3.dot(su); sp3.addScaledVector(sr, Math.round(a / tx) * tx - a).addScaledVector(su, Math.round(b / tx) * tx - b); sun.target.position.copy(sp3); sun.position.copy(sp3).addScaledVector(sunDir, 340);
-  if (Q.tier > 1) world.grow(fx + ct.x * 34, fz + ct.z * 34); world.lod(cam.position); for (const c of traffic) { const d = Math.hypot(c.x - fx, c.z - fz); c.m.visible = d < 700; c.b.visible = d < 260 && SKIES[save.sky].night === 1; }
+  if (Q.tier > 1) world.grow(fx + ct.x * 34, fz + ct.z * 34); world.lod(cam.position, [0, .55, .75, 1][Q.tier]); for (const c of traffic) { const d = Math.hypot(c.x - fx, c.z - fz); c.m.visible = d < 700; c.b.visible = d < 260 && SKIES[save.sky].night === 1; }
   const gy = World.grid(st.x, st.z) + .12; planeY += (gy - planeY) * (Math.abs(gy - planeY) > 3 ? 1 : .25); Gfx.rain.material.uniforms.cv.value.set(st.vx, 0, st.vz); sound(); G.render(scene, cam, dt, { plane: planeY, hide: [...hideRefl, world.grass, ...world.small, ...traffic.filter(c => Math.hypot(c.x - st.x, c.z - st.z) > 110).map(c => c.m)] });
 }
 
@@ -296,7 +307,7 @@ function frame(ms) {
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ begun, score, x: st.x, z: st.z, a: st.a }));
 function start(d) {
   pick($('paint'), PAINT, save.paint, i => { save.paint = i; look.paint.color.set(PAINT[i][1]); }, true); pick($('sky'), SKIES, save.sky, setSky); pick($('gfx'), TIERS.map(n => ({ n })), save.gfx, i => { quality(i); seen = slow = 0; });
-  requestAnimationFrame(() => setTimeout(() => { setup(); if (d?.begun) { Object.assign(st, { x: d.x, z: d.z, a: d.a, y: World.ground(d.x, d.z) }); score = d.score || 0; snapCam(); } hud(); $('go').disabled = false; $('go').textContent = d?.begun ? 'Jaari rakho' : 'Chalo!'; if (location.hash === '#test') window.game = { st, save, JOBS, SPOTS, tick, objects, G, SKIES, quality, world, AX, setSky, scene, gl, cam, traffic, get score() { return score; }, get chain() { return chain * mult; }, get job() { return job; }, put(x, z, a) { Object.assign(st, { x, z, a, y: World.ground(x, z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false }); snapCam(); }, view: camera, camMode: v => camMode = v }; requestAnimationFrame(frame); }, 30));
+  requestAnimationFrame(() => setTimeout(() => { setup(); if (d?.begun) { Object.assign(st, { x: d.x, z: d.z, a: d.a, y: World.ground(d.x, d.z) }); score = d.score || 0; snapCam(); } hud(); $('go').disabled = false; $('go').textContent = d?.begun ? 'Jaari rakho' : 'Chalo!'; if (location.hash === '#test') window.game = { st, save, JOBS, SPOTS, tick, objects, G, SKIES, quality, look2, world, AX, setSky, scene, gl, cam, traffic, get score() { return score; }, get chain() { return chain * mult; }, get job() { return job; }, put(x, z, a) { Object.assign(st, { x, z, a, y: World.ground(x, z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false }); snapCam(); }, view: camera, camMode: v => camMode = v }; requestAnimationFrame(frame); }, 30));
 }
 document.fonts.load('40px L').catch(() => 0).then(() => hot?.ready ? hot.ready(start) : start(hot?.data));
 }

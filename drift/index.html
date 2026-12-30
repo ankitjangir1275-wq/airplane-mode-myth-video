@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Drift Island</title>
-<meta name="claude:search" content="A 3D open world car drifting game in Roman Hinglish. The player roams an island with a city, mountain road, airport, harbour and desert, slides the car for drift points, takes 30 second drift challenges, hits ramps and collects question marks. Realistic cinematic look with golden evening sun, day, night or neon rain, wet road reflections and motion blur; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
+<meta name="claude:search" content="A 3D open world car drifting game in Roman Hinglish. The player roams an island with a city, mountain road, airport, harbour and desert, slides the car for drift points, takes 30 second drift challenges, hits ramps and collects question marks. Realistic cinematic look with golden evening sun, day, night or neon rain, wet road reflections and motion blur; volumetric clouds, drag to look around; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:L;src:url(fonts/LilitaOne-Regular.ttf)}
 :root{color-scheme:light;--k:#1d1b3a;--y:#ffcf33;--r:#ff4d4d;--g:#35c98a;--t:#22b8c7;--cr:#fff4dc}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background:#ff9a6b;overflow:hidden;font:18px/1.3 L,Impact,sans-serif;color:var(--k);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+body{margin:0;background:#0b1020;overflow:hidden;font:18px/1.3 L,Impact,sans-serif;color:var(--k);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{display:block}
 #view{position:fixed;inset:0;width:100%;height:100%}
 [hidden],.menu :is(.hud,#map,#nos,#bar,#pads){display:none!important}
@@ -51,7 +51,7 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
  #pads svg{width:100%;height:100%;stroke:none;fill:none;pointer-events:none}
  #L,#R{--w:70;--h:84;--b:22}#L{left:8px!important}#R{left:calc(8px + 78px*var(--s))!important}
  #U{--w:70;--h:116;--b:28;--c:#a6e22e;right:8px}#B{--w:66;--h:88;--b:14;--c:#ff4646;right:calc(8px + 70px*var(--s))}
- #H{--w:54;--h:54;--b:30;right:calc(8px + 142px*var(--s))}#N{--w:64;--h:64;--b:158;--c:#27d8ee;right:calc(8px + 64px*var(--s))}
+ #H{--w:54;--h:54;--b:30;right:calc(8px + 142px*var(--s))}#N{--w:50;--h:50;--b:112;--c:#27d8ee;right:calc(8px + 80px*var(--s))}
  #map:not(.big){left:14px;bottom:auto;top:78px;width:112px;height:112px}
  #speed{right:auto;left:22px;text-align:left;bottom:140px;font-size:40px}
  #nos{right:auto;left:20px;bottom:114px;width:120px;height:16px}
@@ -61,9 +61,10 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(pointer:coarse) and (min-width:700px){#job{top:14px;padding-inline:150px 190px}#msg{top:38%}}
 @media(max-height:620px){#drift{top:50px!important;font-size:46px}#msg{top:132px!important;font-size:30px}}
 @media(pointer:coarse) and (max-width:400px){#pads{--s:.88}}
-@media(pointer:coarse) and (max-height:380px){#map:not(.big){top:70px;width:98px;height:98px}}
+/* phone held sideways: map in the corner; score, speed and nitro beside it, nothing on top of anything */
+@media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:116px;height:116px}#total{left:142px;top:12px;font-size:28px}#total small{font-size:15px;margin-top:3px}#speed{left:142px;top:66px;bottom:auto;font-size:36px}#speed small{font-size:16px}#nos{left:142px;top:106px;bottom:auto;width:116px;height:15px}#job{padding-inline:270px 190px}}
 @media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
-@media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:104px}}
+@media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
 </style>
 </head>
 <body class="menu">
@@ -90,11 +91,11 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 </div>
 <section class="card" id="menu">
   <h1>Drift Island</h1>
-  <p id="intro">Poora island tumhara hai. Drift karo, "?" dhoondo, aur peele rings mein 30 second ke challenge jeeto.</p>
+  <p id="intro">Poora island tumhara hai. Drift karo, "?" dhoondo, aur peele rings mein 30 second ke challenge jeeto. Screen par ungli ghumao to camera ghoomega.</p>
   <ul class="keys">
     <li><b>W A S D</b>ya arrows</li><li><b>Space</b>handbrake drift</li>
     <li><b>Shift</b>nitro</li><li><b>R</b>road par wapas</li>
-    <li><b>M</b>map</li><li><b>C</b>camera</li>
+    <li><b>M</b>map</li><li><b>C</b>camera</li><li><b>Mouse drag</b>chaaron taraf dekho</li>
   </ul>
   <div class="row" id="paint"><span>Car</span></div>
   <div class="row" id="sky"><span>Time</span></div>

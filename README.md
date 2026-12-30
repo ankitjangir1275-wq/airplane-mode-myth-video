@@ -47,4 +47,4 @@ The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` hold
 
 ## Drift Island
 
-`drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. `drift/world.js` makes the island (roads, city, trees, ramps); `drift/gfx.js` is the renderer (HDR sky lighting, PBR materials, reflections, GPU particles, rain, ambient occlusion, light rays, motion blur, colour grade); `drift/game.js` holds the car handling, scoring, challenges, traffic, sound and controls.
+`drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. `drift/world.js` makes the island (roads, city, trees, ramps); `drift/gfx.js` is the renderer (ray-marched volumetric clouds and atmosphere, HDR sky lighting, PBR materials, reflections, GPU particles, rain, ambient occlusion, light rays, motion blur, colour grade); `drift/game.js` holds the car handling, scoring, challenges, traffic, sound and controls.
