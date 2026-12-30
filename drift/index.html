@@ -45,10 +45,13 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 #go{width:100%;background:var(--y);font-size:32px;min-height:66px}
 @media(pointer:coarse){
  #pads{display:block}.keys{display:none}
- #pads button{position:fixed;width:76px;height:76px;border-radius:50%;background:#ffffffd9;font-size:17px}
- #pads button.d{background:var(--y)}
- #L{left:14px;bottom:26px}#R{left:102px;bottom:26px}
- #U{right:14px;bottom:26px;width:92px!important;height:92px!important}#H{right:116px;bottom:20px}#N{right:18px;bottom:130px}#B{right:108px;bottom:108px}
+ #pads{--s:1}
+ #pads button{position:fixed;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);left:auto;bottom:calc(var(--b)*var(--s)*1px);background:none;border:0;border-radius:14px;opacity:.72;transition:opacity .08s,scale .08s;filter:drop-shadow(0 1px 3px #0009)}
+ #pads button.d{opacity:1;scale:.93;filter:drop-shadow(0 0 9px var(--c,#fff))}
+ #pads svg{width:100%;height:100%;stroke:none;fill:none;pointer-events:none}
+ #L,#R{--w:70;--h:84;--b:22}#L{left:8px!important}#R{left:calc(8px + 78px*var(--s))!important}
+ #U{--w:70;--h:116;--b:28;--c:#a6e22e;right:8px}#B{--w:66;--h:88;--b:14;--c:#ff4646;right:calc(8px + 70px*var(--s))}
+ #H{--w:54;--h:54;--b:30;right:calc(8px + 142px*var(--s))}#N{--w:64;--h:64;--b:158;--c:#27d8ee;right:calc(8px + 64px*var(--s))}
  #map:not(.big){left:14px;bottom:auto;top:78px;width:112px;height:112px}
  #speed{right:auto;left:22px;text-align:left;bottom:140px;font-size:40px}
  #nos{right:auto;left:20px;bottom:114px;width:120px;height:16px}
@@ -57,7 +60,10 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(max-width:480px){.row>span{width:100%;margin-bottom:-6px}.row{gap:9px}}
 @media(pointer:coarse) and (min-width:700px){#job{top:14px;padding-inline:150px 190px}#msg{top:38%}}
 @media(max-height:620px){#drift{top:50px!important;font-size:46px}#msg{top:132px!important;font-size:30px}}
-@media(pointer:coarse) and (max-width:400px){#pads button{width:66px;height:66px;font-size:15px}#L{left:10px}#R{left:84px}#U{right:10px;width:80px!important;height:80px!important}#H{right:98px}#N{right:14px;bottom:116px}#B{right:88px;bottom:96px}}
+@media(pointer:coarse) and (max-width:400px){#pads{--s:.88}}
+@media(pointer:coarse) and (max-height:380px){#map:not(.big){top:70px;width:98px;height:98px}}
+@media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
+@media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:104px}}
 </style>
 </head>
 <body class="menu">
@@ -75,8 +81,12 @@ svg{width:28px;height:28px;display:block;margin:auto;fill:none;stroke:currentCol
   <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
 </div>
 <div id="pads">
-  <button id="L" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="R" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  <button id="U">Gas</button><button id="B">Brake</button><button id="H">Drift</button><button id="N">Nitro</button>
+  <button id="L" aria-label="Left"><svg viewBox="0 0 70 84"><path d="M46 14 24 42l22 28h-13L11 42l22-28Z" fill="#fff"/><path d="M61 24 47 42l14 18h-8L39 42l14-18Z" fill="#fff" opacity=".5"/></svg></button>
+  <button id="R" aria-label="Right"><svg viewBox="0 0 70 84"><path d="m24 14 22 28-22 28h13l22-28-22-28Z" fill="#fff"/><path d="m9 24 14 18L9 60h8l14-18-14-18Z" fill="#fff" opacity=".5"/></svg></button>
+  <button id="H" aria-label="Handbrake, drift ke liye"><svg viewBox="0 0 54 54"><rect x="1" y="1" width="52" height="52" rx="11" fill="#cfd3d6" opacity=".38"/><path d="M7 43 11 33l9-2 3-6 7 5 15-12q4-2 5 1t-2 5L33 36l14-1v8Z" fill="#fff"/></svg></button>
+  <button id="B" aria-label="Brake"><svg viewBox="0 0 66 88"><path fill-rule="evenodd" fill="#f0353f" d="M14 2h46q5 0 5 5l-4 45-10 26q-2 7-9 8H13q-7 0-8-7L1 48 9 7q1-5 5-5ZM19 17q-4 0-4 4t4 4h31q4 0 4-4t-4-4ZM17 38q-4 0-4 4t4 4h31q4 0 4-4t-4-4ZM16 59q-4 0-4 4t4 4h26q4 0 4-4t-4-4Z"/></svg></button>
+  <button id="U" aria-label="Gas"><svg viewBox="0 0 70 116"><path fill-rule="evenodd" fill="#9ad62a" d="M30 2h35q4 0 4 5l-14 104q-1 4-5 4H5q-5 0-4-5l6-42q1-5 6-5h5l7-57q1-4 5-4ZM36 14q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM33 33q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM30 52q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM18 73q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500ZM15 93q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500Z"/></svg></button>
+  <button id="N" aria-label="Nitro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0b5f70" opacity=".6"/><circle cx="32" cy="32" r="29" stroke="#27d8ee" stroke-width="3.500" stroke-dasharray="40 5.550"/><circle cx="32" cy="32" r="23" stroke="#27d8ee" stroke-width="1.500" opacity=".7"/><path fill-rule="evenodd" fill="#5cecff" d="M39 12q-1 8 4 14t4 12a15 15 0 0 1-30 0q0-8 7-12 5-3 8-4 5-3 7-10ZM32 31a7 7 0 1 0 0 14 7 7 0 0 0 7-7q0-4-2-8-1 2-5 1Z"/></svg></button>
 </div>
 <section class="card" id="menu">
   <h1>Drift Island</h1>
