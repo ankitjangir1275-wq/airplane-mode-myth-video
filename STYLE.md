@@ -10,6 +10,14 @@ Every new short for the channel uses the same look, captions, characters, animat
 - **Voice:** ElevenLabs `eleven_v4`, "Abhinav - Hindi Storyteller" (`CN4msnMKzFPXMXxNFGVA`), text in Devanagari, one take. Its word timings drive `CAP` and `SC`.
 - **Sound:** `audio.py`: 16-bar looping music bed ducked under the voice, whoosh on each cut, pops on graphics, topic effects. About -14 LUFS.
 
+## Family Shorts in inked 3D
+
+- **Cast** (`burn-first-aid-3d/people.js`, `CAST`): Papa, Mummy, Chintu (son), Pinky (daughter). Keep the same faces, clothes and voices every time.
+- **Look:** matte 3D, thin dark ink lines, one soft light/shadow step, night kitchen light, low or tilted cameras. No gloss. Master in 2160x3840.
+- **Emotion:** `face({smile,sad,brow,wide,open,lid,tears,sweat,...})`; push it hard, one clear feeling per shot.
+- **Captions:** Nunito 900, `Name: ` in the speaker's colour, current word yellow. Question card top left with wrong answers struck out, counter top right.
+- **Voices (ElevenLabs):** Papa `KJoVndFL5L6d6P19lOUk`, Mummy `bbVWMUlw1NDnUfF7QeBO`, Chintu `e7ZLhtmSbbkWc2nP51X6`, Pinky `nUX4UWK0Tf1qh5zvFZWR`, narrator `CN4msnMKzFPXMXxNFGVA`.
+
 ## New video
 
 1. Put it in its own folder with copies of `scene.html`, `render.js`, `audio.py`, `build.sh` and the font.
