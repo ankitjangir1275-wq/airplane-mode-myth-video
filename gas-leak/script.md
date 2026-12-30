@@ -70,4 +70,6 @@ Fixed after the first draft: the matchstick joke breaks up two explanations in a
 - Do not operate switches; detach regulator, fit the safety cap; call the distributor or emergency service: https://pmuy.gov.in/docs/Consumer_Guidance.pdf
 - 1906: https://www.pmuy.gov.in/Safety_Pledge.aspx
 - Open doors and windows, no switches, no phone near the leak: https://emsd.gov.hk/en/gas_safety/gas_safety_tips_to_users/handling_of_gas_leakage/index.html
-- Exhaust fan: https://www.thebetterindia.com/151557/lpg-gas-leak-safety-precautions-india-news/ (news site; read from search results, open before publishing)
+- Exhaust fan: covered by "do not operate switches" in the sources above.
+
+These pages were read as search excerpts, not opened in full. Open them once before publishing.
