@@ -1,5 +1,7 @@
 # Video style guide
 
+Write the script first with [SCRIPT-SYSTEM.md](SCRIPT-SYSTEM.md).
+
 Every new short for the channel uses the same look, captions, characters, animation and sound as `airplane-mode-short.mp4`.
 
 - **Format:** 1080x1920, 30 fps, about 30-40 s. The script ends mid-sentence into the hook, and the last frame matches the first.
