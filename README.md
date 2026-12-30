@@ -37,6 +37,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `wow-signal/wow-signal-short.mp4`: "Space se aaya 72 second ka signal kisne bheja?". Build with `cd wow-signal && ./build.sh`.
 - `snake-bite/snake-bite-short.mp4`: "Saanp ne kaata: zeher choosoge ya hospital?", a family story with five voices (`voice/`). Build with `cd snake-bite && ./build.sh`.
 - `aakhri-sawari/aakhri-sawari-part1.mp4`: "Aakhri Sawari, Part 1", a 3.5 minute 16:9 story in realistic 3D with five voices (`voice/`), story questions top left and live counters top right. `story.py` holds the dialogue timeline, `scene.js` the shots. Build with `cd aakhri-sawari && pip install numpy scipy scikit-image && npm install && ./build.sh`. `aakhri-sawari-look.mp4` is the first look test.
+- `aakhri-sawari/aakhri-sawari-part2.mp4`: "Aakhri Sawari, Part 2", the roadside CPR, 3:43, with eight voices (`voice2/`). `story2.py` holds the dialogue timeline, `scene2.js` the shots (it reuses the people, taxi and city from `scene.js` through `gen2.js`), `audio2.py` the sound. Build with `./build2.sh`.
 - `taxi-3d/taxi-3d-sample.mp4`: 25 s 16:9 look test for a long 3D story, "Aakhri Sawari" (three.js, no voices yet). Build with `cd taxi-3d && npm install && ./build.sh`.
 - `lift-jump/lift-jump-short.mp4`: "JUMP vs NO JUMP", a sample in a dark stick-figure split-screen style with no voiceover. Build with `cd lift-jump && ./build.sh`.
 

@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"build":"esbuild scene.js --bundle --outfile=scene.bundle.js --log-level=error"},"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}
+{"private":true,"scripts":{"build":"esbuild scene.js --bundle --outfile=scene.bundle.js --log-level=error","build2":"node gen2.js && esbuild scene2.gen.js --bundle --outfile=scene2.bundle.js --log-level=error"},"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}
