@@ -32,3 +32,9 @@ Every new short for the channel uses the same look, captions, characters, animat
 2. Generate the voice, then set the duration (`D` in `scene.html` and `audio.py`, the frame count `N` in `render.js`, `-t` in `build.sh`).
 3. Update `CAP` and `SC`, write the new scenes, and place the effects.
 4. Check stills with `node render.js test <seconds>`, compare the first and last frames, then run `./build.sh`.
+
+## Opening hook text and human movement
+
+- Hook text: two very short lines, about five words in all. The situation in white, the question in yellow under it, both with a thick dark outline. The main character's frightened face sits large right below it in the first frame.
+- Walking and running use the gait in `gas-leak/shots.js` (`act`, `stride`): heel kicks up behind, knee drives forward, both feet leave the ground in a run, 3 to 5 steps a second, and the planted foot moves at body speed so it does not slide. A saree keeps the heel low.
+- Before a full render, run `node run.js '[["PAPA",1],["PINKY",1]]'` in `gas-leak/` and look at the side view.

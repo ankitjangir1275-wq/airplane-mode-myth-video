@@ -19,7 +19,7 @@ Scores are our judgement, not data.
 ## Hooks
 
 - **Spoken:** Papa: "Gas ki smell aa rahi hai! Ruko, light jalata hoon!"
-- **Text:** GAS LEAK! YE SWITCH DABAOGE?
+- **Text:** GAS LEAK HAI, SWITCH DABAOGE?
 - **Why this pair:** Papa does what most of us would do, and the text makes the viewer decide.
 - Spare: "Raat ke 2 baje... gas ki smell!" / "Is ghar mein sabse khatarnaak cheez ye switch hai." / "Papa, haath hatao switch se!"
 
@@ -27,7 +27,7 @@ Scores are our judgement, not data.
 
 | Time | Line | On screen | Picture and camera | Sound |
 |---|---|---|---|---|
-| 0-3 | **Papa:** Gas ki smell aa rahi hai! Ruko, light jalata hoon! | YE SWITCH DABAOGE? | Dark kitchen, green gas haze, finger moving to the switch; extreme close-up | hiss, heartbeat |
+| 0-3 | **Papa:** Gas ki smell aa rahi hai! Ruko, light jalata hoon! | SWITCH DABAOGE? | Dark kitchen, green gas haze, finger moving to the switch; extreme close-up | hiss, heartbeat |
 | 3-5 | **Pinky:** Papa, RUKO! Switch mat chhoona! | RUKO! | Pinky runs in, torchless, low angle; Papa freezes, sweat | record scratch |
 | 5-8 | **Abhinav:** Sirf ek switch, aur poore kitchen mein aag lag sakti hai! | | Papa imagines a fireball, then back | boom, silence |
 | 8-13 | **Abhinav:** Kyunki switch dabate hi andar chhoti si chingaari ban sakti hai. Aur gas ko bas wahi chahiye! | CHINGAARI | Camera goes inside the switch, spark in slow motion | electric zap |
@@ -47,7 +47,7 @@ Part 2 must answer what happened to Dadi.
 ## Package
 
 - **Title:** Gas Leak: Sab Bahar, Par Dadi Kahan Hai? 😱 #shorts
-- **Cover text:** YE SWITCH DABAOGE?
+- **Cover text:** SWITCH DABAOGE?
 - **Pinned comment:** Dadi ne switch dabaya ya nahi? Kya lagta hai? 👇 Part 2 mein pata chalega!
 - **Caption:**
 
