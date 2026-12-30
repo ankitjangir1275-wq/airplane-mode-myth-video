@@ -46,6 +46,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `defender-photo-reel/`: 16 s Land Rover Defender reel from Wikimedia Commons photos, where each photo opens through a headlight, wheel or screen. Run `cut.py`, `prep.py`, then `reel.py`. Photo credits are in `CREDITS.md`.
 - `new-year/`: 18 s "2026 to 2027" New Year reel with its own Hindi song. Uses the clips of `ahmedabad-fun/`, `night-cars/` and `stadium/`; run `node text.js`, then `python3 edit.py new-year-2027.mp4`.
 - `gta-poster/`: 16 s "AMDAVAD" reel drawn like a game poster from the clips of `ahmedabad-fun/` and `night-cars/`. Run `grab.py`, `mask.py isnet.onnx`, `look.py`, `node text.js`, then `python3 edit.py gta-amdavad.mp4`. No sound; cuts sit on 120 BPM.
+- `new-year-story/`: 14 s New Year 2027 wish for an Instagram or WhatsApp story, from the clips of `ahmedabad-fun/`. Run `node text.js`, then `python3 edit.py new-year-wish-story.mp4`. No sound.
 
 ## Brand
 
