@@ -47,4 +47,4 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 
 ## Brand
 
-The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept. `banner/samjho-studio-*` and `banner/samjho-lab-*` are the same banner with two proposed new channel names. `logo/samjho-studio-logo*` is the matching name logo, drawn by `logo/samjho.js`.
+The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` holds an unused Dimaagzilla concept. `banner/samjho-studio-*` and `banner/samjho-lab-*` are the same banner with two proposed new channel names. `logo/samjho-studio-logo*` is the matching name logo, drawn by `logo/samjho.js`. `banner/samjho-studio-dark-*` (from `banner/dark.js`) is the dark banner the user asked for last.
