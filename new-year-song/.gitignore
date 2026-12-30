@@ -1,0 +1,6 @@
+src/
+png/
+*.mp4
+*.wav
+test.png
+__pycache__/
