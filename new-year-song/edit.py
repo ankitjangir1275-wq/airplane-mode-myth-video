@@ -1,4 +1,4 @@
-"""New Year 2027 reel cut to the song in the user's own clip (89 BPM, drop at 5.93 s). node text.js; python3 edit.py out.mp4 [story] | test 0,1.5,.. [story]   Photos and clips go in src/ (not in git)."""
+"""New Year 2027 reel cut to the song in the user's own clip (89 BPM, drop at 5.93 s). node text.js; python3 edit.py out.mp4 [story|long] | test 0,1.5,.. [story]   Photos and clips go in src/ (not in git)."""
 import sys,subprocess,glob,os,numpy as np,cv2
 from multiprocessing import Pool
 cv2.setNumThreads(1); W,H,FPS,N=1080,1920,30,513; A='../ahmedabad-fun/'; P=.6742; b=lambda k:6.27+k*P
@@ -29,6 +29,16 @@ if 'story' in sys.argv:                                                         
     O=35/FPS; N=447; D={s[0 if len(s)==1 else 1]:s for s in S}
     S=[(O,'palace',(.5,.55),(.5,.6),1.0,1.12),(2.95,)+D['lights'][1:],(4.45,)+D['autumn'][1:]]+[s for s in S[3:12]]+[(b(10),)+D['mirror'][1:],(b(10.5),)+D['bw'][1:],(b(11),)+D['rail'][1:],(b(11.5),)+D['glass'][1:],(b(12),)+D['turn'][1:],(O+N/FPS+.01,)]
     T=[('i1s',O-.35,2.85,0),('i2',3.1,4.35,0),('i3',4.6,5.85,0)]+T[3:7]+[('m4',b(10)+.02,b(12)-.02,1)]
+if 'long' in sys.argv:                                                             # 22.5 s: eight beats of the song repeat (long.wav), room for the second batch
+    N=674; D={s[1]:s for s in S if len(s)>1}; c=(.5,.5); w=R('audi.jpg'); w=soft(w,*[round(v*w.shape[1]/1333) for v in(436,1300,786,1420)]); p=R('purple.jpg'); q=p.shape[1]/1080
+    E={'palm':R('palm.jpg'),'sepia':R('sepia.webp'),'purple':soft(p,*[round(v*q) for v in(632,1190,735,1500)]),'kcar':R('kcar.jpg'),'drive':R('drive.jpg'),'audi':w,'three':R('three.jpg'),'duo':R('duo.jpg'),'thumbs':R('thumbs.jpg')[345:1412],'four':R('four.jpg'),'raas':R('raas.jpg')[160:862,167:562],'award':R('award.jpg'),'awards':R('awards.jpg'),'mono':R('mono.jpg')}
+    for k in('purple','kcar'): E[k]=(255*(E[k]/255.)**.72).astype(np.uint8)                       # lift the two darkest photos a little
+    PH.update({k:fit(v) for k,v in E.items()}); V['street']=clip('src/street.mp4',1.9,3.1); V['scarf']=clip('src/scarf.mp4',1.9,3.6)
+    X={'palm':((.42,.62),(.46,.60),1.12,1.0),'scarf':(c,c,1.0,1.06),'sepia':((.45,.42),(.45,.40),1.05,1.12),'purple':((.45,.45),(.5,.42),1.0,1.06),'kcar':((.42,.55),(.46,.52),1.0,1.06),'drive':((.62,.5),(.55,.5),1.0,1.08),'audi':((.5,.55),(.6,.5),1.0,1.10),
+       'street':(c,c,1.0,1.05),'three':((.51,.6),(.51,.58),1.0,1.0),'duo':((.53,.5),(.53,.5),1.0,1.04),'thumbs':((.43,.5),(.43,.5),1.0,1.0),'four':((.46,.5),(.47,.5),1.0,1.0),'raas':((.5,.5),(.5,.48),1.0,1.05),'award':((.5,.45),(.5,.43),1.0,1.06),'awards':((.5,.30),(.5,.28),1.0,1.05),'mono':(c,c,1.0,1.05)}
+    Q=[(2,'turban'),(3,'palm'),(4,'scarf'),(5.5,'sepia'),(6,'bmw'),(7,'purple'),(7.5,'kcar'),(8,'drive'),(9,'audi'),(10,'lc'),(10.5,'fort'),(11,'street'),(12,'food'),(12.5,'river'),(13,'three'),(14,'duo'),(14.5,'thumbs'),(15,'four'),(16,'raas'),(16.5,'flowers'),(17,'award'),(17.5,'awards'),(18,'mirror'),(18.5,'bw'),(19,'mono'),(19.5,'rail'),(20,'glass'),(20.5,'shades'),(21,'turn')]
+    S=S[:4]+[(b(k),n)+(X[n] if n in X else D[n][2:]) for k,n in Q]+[(N/FPS+.1,)]
+    T=T[:4]+[(m,b(u)+.02,b(v)-.02,1) for m,u,v in(('m1',2,6),('m2',6,11),('m3',11,17),('m5',17,18),('m4',18,21))]
 PN={os.path.basename(f)[:-4]:cv2.imread(f,-1).astype(np.float32) for f in glob.glob('png/*.png')}
 sm=lambda u:(lambda v:v*v*(3-2*v))(min(max(u,0.),1.))
 def over(x,k,o=1,s=1.,dy=0,cy=600):
@@ -69,7 +79,7 @@ if __name__=='__main__':
         with Pool(4) as p: f=p.map(frame,[int(float(a)*30+.01) for a in sys.argv[2].split(',')])
         f=[cv2.resize(i,(270,480),interpolation=cv2.INTER_AREA) for i in f]; f+=[f[0]*0]*(-len(f)%8); cv2.imwrite('test.png',np.vstack([np.hstack(f[i:i+8]) for i in range(0,len(f),8)]))
     else:
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','story.wav' if O else 'song.wav','-map','0:v','-map','1:a','-t',str(N/FPS),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','fast','-maxrate','20M','-bufsize','40M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
+        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','story.wav' if O else 'long.wav' if N>600 else 'song.wav','-map','0:v','-map','1:a','-t',str(N/FPS),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-crf','17','-preset','fast','-maxrate','20M','-bufsize','40M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart',sys.argv[1]],stdin=subprocess.PIPE)
         with Pool(4) as q:
             for f in q.imap(frame,range(N),chunksize=6): p.stdin.write(f.tobytes())
         p.stdin.close(); sys.exit(p.wait())

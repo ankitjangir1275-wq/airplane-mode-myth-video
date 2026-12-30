@@ -7,4 +7,4 @@ const d=(y,z,t)=>`<div style="top:${y}px;font-size:${z}px">${t}</div>`;
 await s('i1',d(215,118,'One last look<br>at <i>2026</i>'));await s('i1s',d(275,118,'One last look<br>at <i>2026</i>'));await s('i2',d(1330,120,'Every laugh,<br><i>every lesson</i>'));await s('i3',d(1330,150,'Thank you, <i>2026</i>'));
 await s('hello',d(1090,160,'<i>Hello,</i>')+d(1205,330,'2027'));
 await s('m1',d(1330,170,'New <i>year</i>'));await s('m2',d(1330,170,'New <i>roads</i>'));await s('m3',d(1330,170,'New <i>memories</i>'));await s('m4',d(1330,170,'Same <i>me</i>'));
-await s('end1',d(265,170,'<i>Happy New Year</i>'));await s('end2',d(415,370,'2027'));if(process.env.NAME)await s('name',d(1325,58,'with love,')+d(1385,132,`<i>${process.env.NAME}</i>`));else fs.rmSync('png/name.png',{force:true});await b.close()})()
+await s('m5',d(1330,170,'New <i>wins</i>'));await s('end1',d(265,170,'<i>Happy New Year</i>'));await s('end2',d(415,370,'2027'));if(process.env.NAME)await s('name',d(1325,58,'with love,')+d(1385,132,`<i>${process.env.NAME}</i>`));else fs.rmSync('png/name.png',{force:true});await b.close()})()

@@ -47,7 +47,7 @@ The voiceover was made on a free ElevenLabs plan. Check their terms on commercia
 - `new-year/`: 18 s "2026 to 2027" New Year reel with its own Hindi song. Uses the clips of `ahmedabad-fun/`, `night-cars/` and `stadium/`; run `node text.js`, then `python3 edit.py new-year-2027.mp4`.
 - `gta-poster/`: 16 s "AMDAVAD" reel drawn like a game poster from the clips of `ahmedabad-fun/` and `night-cars/`. Run `grab.py`, `mask.py isnet.onnx`, `look.py`, `node text.js`, then `python3 edit.py gta-amdavad.mp4`. No sound; cuts sit on 120 BPM.
 - `new-year-story/`: 14 s New Year 2027 wish for an Instagram or WhatsApp story, from the clips of `ahmedabad-fun/`. Run `node text.js`, then `python3 edit.py new-year-wish-story.mp4`. No sound.
-- `new-year-song/`: 17 s New Year 2027 reel with English titles, cut to the song in the user's own clip. Photos and clips go in `src/` (not in git). Run `node text.js`, then `python3 edit.py new-year-2027-reel.mp4` (add `story` for the 14.9 s story cut).
+- `new-year-song/`: 17 s New Year 2027 reel with English titles, cut to the song in the user's own clip. Photos and clips go in `src/` (not in git). Run `node text.js`, then `python3 edit.py new-year-2027-reel.mp4` (add `story` for the 14.9 s story cut, `long` for the 22.5 s cut with more photos).
 
 ## Brand
 
