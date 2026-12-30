@@ -25,7 +25,7 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 
 - **Hook:** the question in big text on frame 1, with the danger already in the picture.
 - **Middle:** a danger meter or counter on screen; every wrong idea pushes it up, every right step brings it down.
-- **Ending:** as soon as the solution is done, a new problem appears. Cut to black in the middle of the action and ask one short question ("PHIR KYA HUA?").
+- **Ending:** as soon as the solution is done, a new problem appears. Hold on it while a suspense sound builds (low drone, heartbeat, rising strings), then the picture slowly fades to black and the sound fades with it over about 2-3 s. No text on the ending: never write "PHIR KYA HUA?" or anything else; the viewer should think it alone.
 
 - **On-screen list:** never read it aloud and never announce "ab ye karo". Wrong ideas get struck out and right steps get a tick while the action goes on without a pause. No countdowns.
 
@@ -33,7 +33,7 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 
 - One problem per video.
 - No invented facts, numbers or results. Health and safety facts need an official source, listed in the script file.
-- No false clickbait: the video must answer its own hook. The suspense at the end is a NEW question, answered in Part 2.
+- No false clickbait: the video must answer its own hook. The suspense at the end is a NEW open question. There is no Part 2: never plan, mention or promise one in the video, title, caption or pinned comment.
 - Lines must sound like a real Indian family, not an article.
 - Guesses about the audience are marked as guesses.
 
@@ -46,5 +46,5 @@ How every new Short/Reel script is written, before any voice or animation. Adapt
 - [ ] Can the viewer do the solution today?
 - [ ] Does the CTA match the goal?
 - [ ] Does it stop on a new danger, with nobody standing around after the job is done?
-- [ ] Is Part 2 planned?
+- [ ] Does it close slowly on a suspense sound, with no ending text and no mention of a Part 2?
 - [ ] Is every fact sourced?

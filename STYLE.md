@@ -24,7 +24,7 @@ Every new short for the channel uses the same look, captions, characters, animat
 - **Colour:** old gold film grade (`gas-leak/end.js`), warm highlights, dark green-blue shadows, light grain.
 - **Sound:** one sound for every visible action (`gas-leak/audio.py`). Footsteps come from the animation (`node render.js steps`). Music follows the mood: horror, comedy, action, silence.
 - **Dadi** (`gas-leak/people.js`), voice `wSMP2ehaozb5I36yi8vg`. LPG or 108 operator voice `diwmCoikrXSjiTKbIHz9`.
-- **Ending:** suspense and a cut to black, not a loop. See SCRIPT-SYSTEM.md.
+- **Ending:** suspense sound and a slow fade to black, not a loop. No ending text, no Part 2. See SCRIPT-SYSTEM.md.
 
 ## New video
 

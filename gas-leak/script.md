@@ -42,13 +42,13 @@ Scores are our judgement, not data.
 | 42-44 | **Papa** (from outside): MAA! NAHI! | KHATRA full | Extreme close-up, finger on the switch | riser, click |
 | 44-45 | | PHIR KYA HUA? | Black | one low hit |
 
-Part 2 must answer what happened to Dadi.
+No Part 2: the ending stays open.
 
 ## Package
 
 - **Title:** Gas Leak: Sab Bahar, Par Dadi Kahan Hai? 😱 #shorts
 - **Cover text:** SWITCH DABAOGE?
-- **Pinned comment:** Dadi ne switch dabaya ya nahi? Kya lagta hai? 👇 Part 2 mein pata chalega!
+- **Pinned comment:** Dadi ne switch dabaya ya nahi? Tumhe kya lagta hai? 👇
 - **Caption:**
 
   Raat ko gas ki smell aaye, toh sabse pehle kya karoge? 😱
