@@ -99,10 +99,35 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
 @media(max-height:520px) and (min-width:500px){#intro{display:none}#mb{grid-template-columns:3fr 2fr;margin-bottom:10px}#menu .row{margin-bottom:6px}#menu .row>span{width:84px;margin:0}#menu .row button{min-height:44px}#menu h1{font-size:34px}#menu{width:min(470px,60%);padding:14px 18px}#go,#gar{grid-column:auto}}
 #meter{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;padding:1px 9px;border-radius:8px;background:#0d1014a6;color:var(--y);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
+/* a very short strip of screen, as inside an app that keeps its own bars */
+@media(max-height:310px) and (min-width:500px){#garage{display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) auto;gap:4px 12px;width:60%;padding-top:6px;padding-bottom:6px}#gh{order:2}#gs{order:1;margin:0;gap:6px}#gt,#gb{order:3;grid-column:1/-1;margin:0}#gh h2,#gtype{display:none}#gname{font-size:21px;white-space:nowrap}#gc{font-size:18px}#gh button,#gs button{min-height:44px;min-width:44px}#gt button{min-height:40px}.bars{gap:3px 12px}
+#menu{padding:8px 16px;width:min(520px,72%);max-height:calc(100% - 8px)}#menu h1,#purse{display:inline-block;margin:0 12px 4px 0;font-size:24px}#purse{font-size:17px}#mb{margin-bottom:6px}#go{min-height:46px;font-size:22px}#menu .row{margin-bottom:4px}#menu .row button{min-height:40px}#cr{margin:0;font-size:14px}
+#offer{padding:8px 16px;max-height:calc(100% - 8px)}#od{margin-bottom:6px;line-height:1.2}#on{font-size:24px;margin:0 0 2px}#offer{width:min(700px,calc(100% - 28px))}#or{grid-template-columns:auto 1fr auto 1fr;margin-bottom:6px;padding-top:4px;line-height:1.2}#oa button{min-height:44px;padding:4px 14px}}
+@media(pointer:coarse) and (max-height:310px) and (min-width:500px){#map:not(.big){width:118px;height:84px;top:8px}#speed{--g:92px;left:138px;top:6px}#total{left:240px;top:10px;font-size:22px}#job{top:8px;left:calc(50% + 90px);max-width:calc(100% - 560px);font-size:15px}#pads{--s:.95}#L{bottom:12px}#R{bottom:12px}#U,#B{bottom:14px}#drift{top:62px!important;font-size:32px}#msg{top:100px!important;font-size:22px}}
+/* loading screens: the first one while the island is built, the second between the garage and the road */
+#load{position:fixed;inset:0;z-index:20;background:#0b0e12 center/cover no-repeat url(load.jpg);display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(28px,5vw) max(22px,6vh);transition:opacity .45s}
+#load.out{opacity:0;pointer-events:none}
+#load::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0b0e12f5,#0b0e1299 34%,#0b0e1200 68%)}
+#load>*{position:relative}
+#load h2{margin:0;font-size:clamp(44px,11vmin,92px);line-height:.95;font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+#lt{margin:6px 0 10px;font-size:20px;color:#dfe4e8;text-wrap:balance}
+#lb{height:8px;border-radius:4px;background:#ffffff2e;overflow:hidden}
+#lb i{display:block;height:100%;background:var(--y);transform-origin:0 0;transform:scaleX(.04);transition:transform .5s ease-out}
+#lp{display:flex;justify-content:space-between;gap:16px;margin-top:6px;font-size:16px;color:var(--dim)}
 #gx.go{background:var(--y);color:#14161a;font-weight:700;border-color:transparent}
 </style>
 </head>
 <body class="menu">
+<section id="load" role="status">
+  <h2 id="lh">Drift Island</h2>
+  <p id="lt">Tap the handbrake, steer and stay on the gas. That is a drift.</p>
+  <div id="lb"><i></i></div>
+  <div id="lp"><span id="ls">Loading the game</span></div>
+</section>
+<script>
+// p: how much is done, 0 to 1; s: what is being done. The bar glides there by itself, also while the page is busy
+const loading = (p, s, slow) => { const i = document.querySelector('#lb i'); i.style.transitionDuration = (slow || .5) + 's'; i.style.transform = `scaleX(${p})`; if (s) document.getElementById('ls').textContent = s; };
+</script>
 <canvas id="view" aria-label="3D island with your car"></canvas>
 <div class="hud" id="total"><span id="score">0</span><small id="sub"></small></div>
 <div class="hud" id="job" hidden><span id="jt"></span><button id="quit" hidden>Quit</button></div>
@@ -149,11 +174,13 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 
 <script src="lib/three.min.js"></script>
 <script src="gfx.js"></script>
+<script>loading(.2, 'Loading the island')</script>
 <script src="world.js"></script>
 <script src="town.js"></script>
 <script src="lake.js"></script>
 <script src="city.js"></script>
 <script src="cars.js"></script>
+<script>loading(.35, 'Loading the cars')</script>
 <script src="life.js"></script>
 <script src="garage.js"></script>
 <script src="pops.js"></script>

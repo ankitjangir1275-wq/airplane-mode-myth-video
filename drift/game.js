@@ -79,7 +79,7 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (modal) { if (e.code === 'Escape' && !e.repeat) $('no').click(); return; }
   if (!$('garage').hidden && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { e.preventDefault(); if (!e.repeat) show(gar.idx + (e.code === 'ArrowLeft' ? -1 : 1)); return; }
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('garage').hidden) return closeGarage(); if (!e.repeat && begun) playing ? pause() : play(); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('garage').hidden) return e.repeat ? 0 : leave(); if (!e.repeat && begun && !busy) playing ? pause() : play(); return; }
   if (!playing) return;
   if (MAPK[e.code]) { keys.add(MAPK[e.code]); e.preventDefault(); } else if (!e.repeat) { if (e.code === 'KeyR') reset(); if (e.code === 'KeyC') camMode = (camMode + 1) % 3; if (e.code === 'KeyM') bigMap(); }
 });
@@ -102,7 +102,7 @@ function lookStep(dt) {
   }
   const k = 1 - Math.exp(-dt * 20); L.yaw += (L.ty - L.yaw) * k; L.tilt += (L.tt - L.tilt) * k; L.rate = Math.abs(L.yaw - y0) / dt;
 }
-function readInput() {
+function readInput() { if (busy) return { s: 0, g: 0, b: 0, h: 0, n: 0 };
   let s = (on('R') ? 1 : 0) - (on('L') ? 1 : 0), g = on('U') ? 1 : 0, b = on('B') ? 1 : 0, h = on('H'), n = on('N');
   const p = navigator.getGamepads?.()?.[0]; if (p?.connected && p.buttons.length > 7) { if (Math.abs(p.axes[0]) > .12) s = p.axes[0]; g = Math.max(g, p.buttons[7].value); b = Math.max(b, p.buttons[6].value); h = h || p.buttons[0].pressed; n = n || p.buttons[1].pressed; }
   return { s, g, b, h, n };
@@ -483,7 +483,10 @@ $('cam').onclick = () => { camMode = (camMode + 1) % 3; $('cam').blur(); };
 const pick = (box, list, cur, f) => { box.querySelectorAll('button').forEach(b => b.remove()); list.forEach((e, i) => { const b = document.createElement('button'); b.setAttribute('aria-pressed', i === cur); if (e.c) { b.className = 'sw'; b.style.background = e.c; b.setAttribute('aria-label', e.n); b.title = e.n; } else { b.className = 'txt'; b.textContent = e.n; } b.onclick = () => { [...box.querySelectorAll('button')].forEach(q => q.setAttribute('aria-pressed', q === b)); f(i); store(); }; box.append(b); }); };
 const count = () => `${rs(save.coins)}   ★ ${Object.values(save.stars).reduce((a, b) => a + b, 0)}/${(JOBS.length + 1) * 3}   "?" ${save.got.length}/${SPOTS.length}`;
 function pause() { playing = false; letGo(); if (mapBig) bigMap(); $('mt').textContent = 'Pause'; $('intro').textContent = `Score ${Math.round(score).toLocaleString('en-IN')}. Best ${save.best.toLocaleString('en-IN')}.`; $('purse').textContent = count(); $('go').textContent = 'Continue'; $('menu').hidden = false; document.body.className = 'menu'; $('go').focus({ preventScroll: true }); store(); }
-function play() { audio(); begun = playing = true; $('menu').hidden = true; document.body.className = modal ? 'ask' : ''; $('go').blur(); }
+// on a phone the game takes the whole screen, over the app's own bars; asked for on the first tap and again on Drive and Continue. If the phone refuses, the short layout in index.html still fits
+function full() { const d = document, e = d.documentElement, f = e.requestFullscreen || e.webkitRequestFullscreen; if (!touch || !f || d.fullscreenElement || d.webkitFullscreenElement) return; try { Promise.resolve(f.call(e, { navigationUI: 'hide' })).catch(() => {}); } catch {} }
+addEventListener('click', full, { once: true });
+function play() { full(); audio(); begun = playing = true; $('menu').hidden = true; document.body.className = modal ? 'ask' : ''; $('go').blur(); }
 $('pause').onclick = () => { $('pause').blur(); if (begun) playing ? pause() : play(); }; $('go').onclick = play; $('quit').onclick = quitJob;
 
 // ---- garage: the car stands on the yard. Pick another and this one drives out while the next drives in
@@ -491,7 +494,20 @@ const GP = { x: 0, z: 0, a: 0 }, GY = Garage.Y, STUDIO = { top: '#20242a', mid: 
 const gar = { on: false, was: null, d: 0, dir: 0, next: null, spin: 0, idx: 0, tab: 0, buyT: '' };
 function openGarage() { if (job) return say('Finish the mission first'); audio(); gar.on = true; gar.was = { x: st.x, z: st.z, a: st.a, play: begun }; gar.idx = Cars.LIST.findIndex(c => c.id === save.car); gar.show = save.car; gar.d = 0; gar.dir = 0; gar.spin = 0; look2.yaw = 0; side = true; $('gx').textContent = begun ? 'Exit' : 'Drive'; $('gx').className = begun ? 'pl' : 'pl go'; if (!shop) shop = Garage.build(scene, G.envOf); hidden = scene.children.filter(o => o.visible && !o.isLight && ![look.g, shop.g, blob, G.dome, Gfx.points].includes(o) && o !== sun.target && o !== lamp.target); hidden.forEach(o => o.visible = false); shop.g.visible = true; mix(STUDIO, STUDIO, 0); light(true); scene.environment = shop.env; street.forEach((l, i) => { l.intensity = 1.1; l.position.set(i ? 7 : -7, GY + 3.2, i ? -3 : 3); }); $('menu').hidden = true; $('garage').hidden = false; document.body.className = 'menu gar'; place(GP.x, GP.z, GP.a); fit(); tabs(0); }
 function closeGarage() { gar.on = false; side = false; hidden.forEach(o => o.visible = true); shop.g.visible = false; if (wx.k >= 1) mix(SKIES[wx.b], SKIES[wx.b], 0); else mix(SKIES[wx.a], SKIES[wx.b], wx.k * wx.k * (3 - 2 * wx.k)); light(true); if (gar.show !== save.car || gar.dir) { gar.dir = gar.d = 0; } wear(); $('garage').hidden = true; const w = gar.was; place(w.x, w.z, w.a); fit(); snapCam(); store(); if (w.play) pause(); else play(); }
-addEventListener('pointerdown', () => { if (ac?.state === 'suspended') ac.resume(); }); $('gar').onclick = openGarage; $('gx').onclick = closeGarage;
+addEventListener('pointerdown', () => { if (ac?.state === 'suspended') ac.resume(); }); $('gar').onclick = openGarage; $('gx').onclick = () => { full(); leave(); };
+// from the garage to the road: the second loading screen shows your own car, and behind it the first pictures of the island are drawn, which are the slow ones
+let busy = false; const cover = $('load'), uncover = () => { cover.classList.add('out'); setTimeout(() => cover.hidden = true, calm ? 0 : 460); };
+const TIPS = ['Tap the handbrake, steer and stay on the gas. That is a drift.', 'Drive into a coloured ring to get a mission.', 'Hold the brake to stop, keep holding to reverse.', 'Find the "?" signs. Each one fills your nitro.', 'Swing left, then right: linked drifts score more.'];
+function leave() {
+  if (busy) return; if (begun) return closeGarage(); busy = true; letGo(); seen = slow = 0; photo = 1;
+  const c = Cars.LIST.find(c => c.id === save.car); $('lh').textContent = c.n; $('lt').textContent = TIPS[Math.random() * TIPS.length | 0]; loading(0, 'Leaving the garage', .01); after = 0; t0 = performance.now(); audio();
+}
+let photo = 0, after = -1, t0 = 0; const WARM = 14;
+function warm() { // called once a frame after the picture is drawn
+  if (photo) { photo = 0; try { cover.style.backgroundImage = `url(${G.gl.domElement.toDataURL('image/jpeg', .85)})`; } catch {} cover.hidden = false; cover.offsetWidth; cover.classList.remove('out'); return; }
+  if (after < 0) return; after++; seen = slow = 0; if (after === 3) { closeGarage(); loading(.3, 'Opening the road'); } if (after > 3) loading(Math.min(1, .3 + .7 * Math.min((after - 3) / WARM, (performance.now() - t0) / 1600)), after > 10 ? 'Starting the engine' : 0);
+  if (after - 3 >= WARM && performance.now() - t0 > 1600) { after = -1; busy = false; keys.clear(); setTimeout(uncover, 200); }
+}
 const dress = () => { const own = save.car; save.car = gar.show; wear(); save.car = own; tune(); lights(); };
 function show(i) { const n = Cars.LIST.length; gar.idx = (i + n) % n; const id = Cars.LIST[gar.idx].id; if (id === gar.show && !gar.dir) return; gar.next = id; if (gar.dir !== 1) { gar.dir = 1; gar.v = 0; rev(); } if (save.own.includes(id)) { save.car = id; tune(); store(); } panel(); }
 $('gp').onclick = () => show(gar.idx - 1); $('gn').onclick = () => show(gar.idx + 1);
@@ -577,14 +593,16 @@ function frame(ms) {
   if (!gar.on) { if (Q.tier > 1) world.grow(fx + ct.x * 34, fz + ct.z * 34); world.lod(cam.position, [0, .55, .75, 1][Q.tier] * [1, .8, .62][load]); { const h = Math.hypot(ct.x, ct.z) || 1; fleet.draw(rivals.length ? [...life.all, ...rivals] : life.all, cam.position, ct.x / h, ct.z / h, [0, .55, .8, 1][Q.tier] * [1, .8, .62][load]); life.crowd(live ? dt : 0, st, cam.position, () => { honk(); }); } headlamps(); patches(); }
   const lake = !gar.on && World.lakeR(st.x, st.z) < 300, gy = gar.on ? GY : lake ? .02 : World.base(st.x, st.z) + .1; world.lake.visible = !gar.on && World.lakeR(st.x, st.z) < 1500; { const s = !gar.on && Math.hypot(st.x, st.z) > 700; world.waves.visible = s; world.waves.position.set(st.x, 0, st.z); Gfx.U.uSeaP.value.set(s ? st.x : 1e7, st.z); } planeY += (gy - planeY) * (Math.abs(gy - planeY) > 3 ? 1 : .25); Gfx.rain.material.uniforms.cv.value.set(st.vx, 0, st.vz); sound(); const movers = [...fleet.meshes(), ...life.parts], far = [...(world.farOnes || []), ...beyond()];
   G.render(scene, cam, dt, { far: st, near: { x: sp3.x, z: sp3.z }, noFar: [sk, look.g, world.grass, world.flyer, ...rings, ...marks, ...gateM, ...movers, ...world.trains.flatMap(t => t.cars.map(c => c.g))], flash: wx.flash, sharp: gar.on ? 1 : cl(look2.rate / 1.2), plane: planeY, hide: [...hideRefl, ...(lake ? [world.lake, ...world.bed, Gfx.points] : []), world.grass, ...world.small, ...far, ...life.parts], cube: Q.tier > 1 ? { at: at3.set(st.x, st.y + 1.15, st.z), hide: [...far, ...hideRefl, look.g, world.grass, Gfx.points, ...world.small, ...life.parts, ...rings, ...gateM] } : null });
+  if (first && !--first) { loading(1); uncover(); } warm();
 }
+let first = 4; // pictures to draw before the first loading screen lifts
 
 // ---- start; a page update mid-drive puts the car back where it was
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ begun, score, x: gar.on ? gar.was.x : st.x, z: gar.on ? gar.was.z : st.z, a: gar.on ? gar.was.a : st.a }));
 function start(d) {
   pick($('gfx'), ['Auto', 'Low', 'Medium', 'High'].map(n => ({ n })), save.gfx, i => { quality(i); seen = slow = 0; }); pick($('fps'), FPS.map(n => ({ n: n ? n + '' : 'Max' })), FPS.indexOf(save.fps), i => { save.fps = FPS[i]; seen = slow = 0; });
   pick($('fpss'), [{ n: 'Off' }, { n: 'On' }], save.meter, i => { save.meter = i; $('meter').hidden = !i; }); $('meter').hidden = !save.meter;
-  requestAnimationFrame(() => setTimeout(() => { setup(); if (d?.begun) { place(d.x, d.z, d.a); score = d.score || 0; } hud(); $('purse').textContent = count(); $('go').disabled = $('gar').disabled = false; $('go').textContent = d?.begun ? 'Continue' : 'Drive!';
+  loading(.45); loading(.85, 'Building the island', 4); requestAnimationFrame(() => setTimeout(() => { setup(); loading(.9, 'Opening the garage'); if (d?.begun) { place(d.x, d.z, d.a); score = d.score || 0; } hud(); $('purse').textContent = count(); $('go').disabled = $('gar').disabled = false; $('go').textContent = d?.begun ? 'Continue' : 'Drive!';
     if (TEST) window.game = { poseT: d => pose(d), st, now, wx, weather, sus, save, JOBS, SPOTS, tick, objects, G, SKIES, quality, look2, world, AX, setSky, scene, gl, cam, life, rivals, net, path, offer, begin, finish, quitJob, openGarage, closeGarage, show, tabs, gar, wear, tune, setGps, targets, lineOf, get P() { return P; }, get look() { return look; }, get modal() { return modal; }, set playing(v) { playing = v; }, get score() { return score; }, get chain() { return chain * mult; }, get job() { return job; }, put: place, view: camera, camMode: v => camMode = v }; if (!TEST && !d?.begun) openGarage(); requestAnimationFrame(frame); }, 30));
 }
 Promise.all([document.fonts.load('40px L'), document.fonts.load('40px Rj'), document.fonts.load('600 20px Rj')]).catch(() => 0).then(() => hot?.ready ? hot.ready(start) : start(hot?.data));

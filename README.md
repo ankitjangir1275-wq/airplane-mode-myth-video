@@ -57,5 +57,6 @@ The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` hold
 - `cars.js`: the eight cars with their numbers (speed, weight, grip, price), garage options, and the traffic models
 - `garage.js`: the workshop the garage menu shows
 - `life.js`: traffic loops and people on foot
+- `load.jpg`: picture on the first loading screen, taken from the game itself
 - `pops.js`: exhaust crackles cut from "BMW M3 Competition with Fi Exhaust" by [FiExhaust](https://www.youtube.com/watch?v=kUIorGHpeVg) (via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), edited); keep the credit in the pause menu
 - `game.js`: driving, missions (`JOBS`), races, garage, map, sound, controls
