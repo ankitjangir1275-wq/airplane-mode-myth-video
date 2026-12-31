@@ -45,17 +45,14 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 #menu{left:max(28px,4vw);top:0;bottom:0;margin:auto 0;width:min(430px,calc(100% - 28px));height:fit-content;max-height:calc(100% - 24px);padding:22px 24px}
 #menu h1{margin:0;font-size:clamp(38px,7vw,56px);line-height:.95;text-wrap:balance}
 #purse{color:var(--y);margin:6px 0 10px;white-space:pre-wrap}
-.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0 0 12px;padding:0;list-style:none;color:var(--dim);font-size:16px}
-.keys b{color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:0 7px;margin-right:6px;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .row>span{width:100%;color:var(--dim);font-size:16px;margin-bottom:-4px}
 .row button[aria-pressed=true],#gt button[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
 .txt{padding:0 14px}.sw{border-radius:50%;min-width:44px;min-height:44px;width:44px;height:44px;border-color:#ffffff66}
 .pr{background:var(--y);color:#15181c;border:0;font-weight:700;font-size:21px;padding:8px 18px}
 .pl{padding:8px 16px;font-size:19px}
-#mb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mb{display:grid;gap:10px;margin-bottom:16px}
 #go{grid-column:1/-1;font-size:27px;min-height:60px}
-.pane{margin-top:14px}
 #offer{inset:0;margin:auto;width:min(520px,calc(100% - 28px));height:fit-content;max-height:calc(100% - 20px);padding:20px 24px;background:#0d1014f2}
 #ot{font-size:17px;font-weight:700}
 #on{margin:0 0 6px;font-size:36px;line-height:1.02;font-weight:700}
@@ -81,7 +78,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 .up small{display:block;color:var(--dim)}.up button{white-space:nowrap}
 @media(max-aspect-ratio:1/1){#garage{left:10px;right:10px;width:auto;top:auto;bottom:10px;height:50%;padding:12px 16px;clip-path:none;border-radius:16px;background:#0b0f14ec}#menu{left:14px;right:14px;width:auto;top:auto;bottom:14px;margin:0}}
 @media(pointer:coarse){
- #pads{display:block}.keys{display:none}
+ #pads{display:block}
  #pads{--s:1}
  #pads button{position:fixed;width:calc(var(--w)*var(--s)*1px);height:calc(var(--h)*var(--s)*1px);left:auto;bottom:calc(var(--b)*var(--s)*1px);background:none;border:0;border-radius:14px;opacity:.72;transition:opacity .08s,scale .08s;filter:drop-shadow(0 1px 3px #0009)}
  #pads button.d{opacity:1;scale:.93;filter:drop-shadow(0 0 9px var(--c,#fff))}
@@ -100,6 +97,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:154px;height:116px}#speed{--g:122px;left:172px;top:7px}#total{left:14px;top:132px;font-size:25px}#total small{font-size:15px;margin-top:2px}#job{max-width:calc(100% - 510px);left:calc(50% + 66px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{padding:8px 46px 8px max(14px,env(safe-area-inset-left));width:50%}#gh h2{font-size:24px}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
 @media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
 @media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
+@media(max-height:520px) and (min-width:500px){#intro{display:none}#mb{grid-template-columns:3fr 2fr;margin-bottom:10px}#menu .row{margin-bottom:0}#menu h1{font-size:34px}#menu{width:min(470px,60%);padding:14px 18px}#go,#gar{grid-column:auto}}
 </style>
 </head>
 <body class="menu">
@@ -131,18 +129,8 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
   <div id="mb">
     <button id="go" class="pr" disabled>Building the island...</button>
     <button id="gar" class="pl" disabled>Garage</button>
-    <button class="pl" data-pane="set" aria-expanded="false">Settings</button>
   </div>
-  <div class="pane" id="set" hidden>
-    <div class="row" id="sky"><span>Weather</span></div>
-    <div class="row" id="grade"><span>Colour grading</span></div>
-    <div class="row" id="gfx"><span>Quality</span></div>
-    <ul class="keys">
-      <li><b>W A S D</b>or arrows</li><li><b>Space</b>drift</li>
-      <li><b>Shift</b>nitro</li><li><b>R</b>back to the road</li>
-      <li><b>M</b>map</li><li><b>C</b>camera</li>
-    </ul>
-  </div>
+  <div class="row" id="grade"><span>Colour grading</span></div>
 </section>
 <section class="card" id="offer" role="dialog" aria-labelledby="on" hidden>
   <div id="ot"></div><h2 id="on"></h2><p id="od"></p><dl id="or"></dl><div id="oa"></div>
