@@ -49,7 +49,7 @@ The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` hold
 
 `drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. Files, in the order the page loads them:
 
-- `gfx.js`: the renderer (volumetric clouds, HDR sky light, PBR materials, soft shadows, road and car reflections, particles, edge smoothing, colour grades, Gerstner sea, wind, falling leaves)
+- `gfx.js`: the renderer (volumetric clouds, HDR sky light, PBR materials, soft shadows, road and car reflections, particles, edge smoothing, one colour grade, raindrops on the lens, Gerstner sea, wind, falling leaves)
 - `world.js`: the island: ground, every road, railway, trees, lamps
 - `town.js`: village, railway crossings, race track, stunt park, airport, harbour
 - `lake.js`: the lake village and the shallow crossing
