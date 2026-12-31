@@ -47,4 +47,12 @@ The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` hold
 
 ## Drift Island
 
-`drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. `drift/world.js` makes the island (ground, roads, trees, ramps, lamps); `drift/town.js` builds the seaside town, railway with level crossings, race track, stunt park and airport terminal; `drift/gfx.js` is the renderer (ray-marched volumetric clouds and atmosphere, HDR sky lighting, PBR materials, reflections, GPU particles, rain, ambient occlusion, light rays, motion blur, colour grade); `drift/game.js` holds the car handling, scoring, challenges, lap times, trains, traffic, sound and controls.
+`drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. Files, in the order the page loads them:
+
+- `gfx.js`: the renderer (volumetric clouds, HDR sky light, PBR materials, soft shadows, road and car reflections, particles, edge smoothing, colour grades)
+- `world.js`: the island: ground, every road, railway, trees, lamps
+- `town.js`: village, railway crossings, race track, stunt park, airport, harbour
+- `city.js`: city blocks, shops, traffic lights, wind turbines
+- `cars.js`: the six cars with their numbers (speed, weight, grip, price), garage options, and the traffic models
+- `life.js`: traffic loops and people on foot
+- `game.js`: driving, missions (`JOBS`), races, garage, map, sound, controls
