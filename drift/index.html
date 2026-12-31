@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi-Latn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Drift Island</title>
-<meta name="claude:search" content="A 3D open world car drifting game in Roman Hinglish. The player roams a big island with a city of towers, traffic and walking people, a seaside village, railway crossings, a race track, stunt park, mountain road, airport, harbour, lake, highway and desert. Drift for points, take twenty missions (drift, races against rivals, deliveries, time gates, top speed, stunts) from a card with details, time and prize, earn coins, and buy, repaint and upgrade six cars in a garage. Day, evening, night or rain, colour grading, soft shadows and reflections; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
+<meta name="claude:search" content="A 3D open world car drifting game in English. The player roams a big ragged island with a city of towers, traffic and walking people, a seaside village, a lake village with a ford to splash through, railway crossings, a race track, stunt park, mountain road, airport, harbour, highway and desert. Drift for points, take twenty-one missions (drift, races against rivals, deliveries, time gates, top speed, stunts) from a card with details, time and prize, earn coins, and buy, repaint and upgrade seven cars, a rally car among them, in a workshop garage. Dynamic weather from golden light to storm and night, bounce light, sun shafts, fog, wet road reflections, colour grading; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:L;src:url(fonts/LilitaOne-Regular.ttf)}
@@ -15,7 +15,7 @@ html,body{height:100%}
 body{margin:0;background:#0b0e12;overflow:hidden;font:600 18px/1.3 Rj,system-ui,sans-serif;color:var(--tx);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{display:block}
 #view{position:fixed;inset:0;width:100%;height:100%}
-[hidden],.menu :is(.hud,#map,#nos,#bar,#pads,#tip),.ask :is(#pads,#drift,#msg),.mapon #pads{display:none!important}
+[hidden],.menu :is(.hud,#map,#bar,#pads,#tip),.ask :is(#pads,#drift,#msg),.mapon #pads{display:none!important}
 button{font:inherit;color:inherit;background:#ffffff14;border:1px solid var(--ln);border-radius:10px;cursor:pointer;min-width:48px;min-height:48px;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:disabled{opacity:.55;cursor:default}
 button:focus-visible{outline:3px solid var(--t);outline-offset:2px}
@@ -28,14 +28,13 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 #msg{left:50%;translate:-50% 0;width:min(760px,calc(100% - 32px));top:30%;text-align:center;text-wrap:balance;overflow-wrap:anywhere;font-size:clamp(24px,5vw,42px);line-height:1.1;transition:opacity .3s;opacity:0}
 #job{left:50%;translate:-50% 0;top:12px;max-width:calc(100% - 330px);padding:7px 14px;text-align:center;font-size:21px;line-height:1.15;background:var(--bg);border-radius:10px;display:flex;gap:12px;align-items:center;font-variant-numeric:tabular-nums;white-space:pre-wrap}
 #quit{flex:none;pointer-events:auto;min-width:44px;min-height:34px;font-size:15px;padding:0 10px}
-#speed{right:22px;bottom:18px;text-align:right;font-size:62px;line-height:.85;font-variant-numeric:tabular-nums}
-#speed small{font-size:18px}
-#speed em{font-style:normal;font-size:24px;color:var(--y);margin-right:8px}
-#rpm{display:block;height:5px;margin:9px 0 0;border-radius:3px;background:linear-gradient(90deg,#fff 0 70%,#ff4b3a 70%);clip-path:inset(0 calc(100% - var(--v,0)*100%) 0 0)}
-#nos{position:fixed;right:22px;bottom:104px;width:170px;height:9px;border-radius:5px;background:#0009;overflow:hidden;pointer-events:none}
-#nos i{display:block;height:100%;width:0;background:var(--t)}
-#map{position:fixed;left:16px;bottom:16px;width:176px;height:176px;border:2px solid #ffffffb0;border-radius:50%;padding:0;overflow:hidden;background:#1d5468;box-shadow:0 2px 14px #0008}
-#map canvas{width:100%;height:100%}
+#speed{--g:196px;right:18px;bottom:14px;width:var(--g);height:var(--g);font-variant-numeric:tabular-nums}
+#speed canvas{position:absolute;inset:0;width:100%;height:100%}
+#speed div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:14%;font-size:calc(var(--g)*.23);line-height:.86}
+#speed small{font-size:max(11px,calc(var(--g)*.075));line-height:1}
+#speed em{font-style:normal;font-size:calc(var(--g)*.15);color:#ff5a3c;line-height:1.05}
+#map{position:fixed;left:16px;bottom:16px;width:232px;height:174px;border:2px solid #ffffff90;border-radius:12px;padding:0;overflow:hidden;background:#1d5468;box-shadow:0 2px 14px #0008}
+#map canvas{width:100%;height:auto;aspect-ratio:1;position:absolute;left:0;top:50%;translate:0 -50%}
 #map.big{left:50%;top:50%;bottom:auto;translate:-50% -50%;width:min(94vw,86vh);height:min(94vw,86vh);border-radius:16px;z-index:4}
 #tip{position:fixed;left:0;right:0;bottom:6px;text-align:center;z-index:5;pointer-events:none;text-shadow:0 1px 4px #000}
 #bar{position:fixed;right:14px;top:12px;display:flex;gap:8px}
@@ -88,16 +87,15 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
  #L,#R{--w:70;--h:84;--b:22}#L{left:8px!important}#R{left:calc(8px + 78px*var(--s))!important}
  #U{--w:70;--h:116;--b:28;--c:#a6e22e;right:8px}#B{--w:66;--h:88;--b:14;--c:#ff4646;right:calc(8px + 70px*var(--s))}
  #H{--w:54;--h:54;--b:30;right:calc(8px + 142px*var(--s))}#N{--w:50;--h:50;--b:112;--c:#27d8ee;right:calc(8px + 80px*var(--s))}
- #map:not(.big){left:14px;bottom:auto;top:78px;width:112px;height:112px}
- #speed{right:auto;left:22px;text-align:left;bottom:134px;font-size:40px}#speed em{font-size:19px}
- #nos{right:auto;left:20px;bottom:116px;width:120px;height:8px}
- #job{top:74px;left:auto;right:14px;translate:0;max-width:calc(100% - 154px);font-size:18px}#quit{min-height:44px}
+ #map:not(.big){left:14px;bottom:auto;top:78px;width:150px;height:112px}
+ #speed{--g:118px;right:auto;bottom:auto;left:172px;top:75px}
+ #msg{top:268px} #job{top:198px;left:14px;right:auto;translate:0;max-width:calc(100% - 28px);font-size:18px}#quit{min-height:44px}
 }
 @media(pointer:coarse) and (min-width:700px){#job{top:12px;left:50%;right:auto;translate:-50% 0;max-width:calc(100% - 400px)}#msg{top:38%}}
 @media(max-height:620px){#drift{top:50px!important;font-size:42px}#msg{top:128px!important;font-size:27px}}
 @media(pointer:coarse) and (max-width:400px){#pads{--s:.88}}
 /* phone held sideways: map in the corner; score, speed and nitro beside it, nothing on top of anything */
-@media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:116px;height:116px}#total{left:142px;top:12px;font-size:28px}#total small{font-size:15px;margin-top:3px}#speed{left:142px;top:66px;bottom:auto;font-size:36px}#speed small{font-size:16px}#nos{left:142px;top:118px;bottom:auto;width:116px;height:8px}#job{max-width:calc(100% - 480px);left:calc(50% + 40px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{top:6px;bottom:6px;right:6px;padding:8px 12px;width:46%}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
+@media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:154px;height:116px}#speed{--g:122px;left:172px;top:7px}#total{left:14px;top:132px;font-size:25px}#total small{font-size:15px;margin-top:2px}#job{max-width:calc(100% - 510px);left:calc(50% + 66px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{top:6px;bottom:6px;right:6px;padding:8px 12px;width:46%}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
 @media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
 @media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
 </style>
@@ -105,22 +103,21 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 <body class="menu">
 <canvas id="view" aria-label="3D island with your car"></canvas>
 <div class="hud" id="total"><span id="score">0</span><small id="sub"></small></div>
-<div class="hud" id="job" hidden><span id="jt"></span><button id="quit" hidden>Chhodo</button></div>
+<div class="hud" id="job" hidden><span id="jt"></span><button id="quit" hidden>Quit</button></div>
 <div class="hud" id="drift" hidden><span id="dpts"></span><small id="dinfo"></small></div>
 <div class="hud" id="msg" role="status"></div>
-<div id="nos" aria-hidden="true"><i></i></div>
-<div class="hud" id="speed"><em id="gear">1</em><span id="kmh">0</span> <small>km/h</small><i id="rpm"></i></div>
-<button id="map" aria-label="Map bada ya chhota karo"><canvas width="400" height="400"></canvas></button>
-<div id="tip" hidden>Mission par tap karo to rasta dikhega. Kahin aur tap karo to map band.</div>
+<div class="hud" id="speed"><canvas id="dial" width="320" height="320"></canvas><div><span id="kmh">0</span><small>km/h</small><em id="gear">1</em></div></div>
+<button id="map" aria-label="Open or close the map"><canvas width="400" height="400"></canvas></button>
+<div id="tip" hidden>Tap a mission to get a route. Tap anywhere else to close the map.</div>
 <div id="bar">
-  <button id="cam" aria-label="Camera badlo"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3ZM15 11l6-4v10l-6-4"/></svg></button>
-  <button id="mute" aria-label="Sound band karo" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z" fill="currentColor"/><path id="wave" d="M16 9q3 3 0 6M19 6q5 6 0 12"/></svg></button>
+  <button id="cam" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 7h12v10H3ZM15 11l6-4v10l-6-4"/></svg></button>
+  <button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9Z" fill="currentColor"/><path id="wave" d="M16 9q3 3 0 6M19 6q5 6 0 12"/></svg></button>
   <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
 </div>
 <div id="pads">
   <button id="L" aria-label="Left"><svg viewBox="0 0 70 84"><path d="M46 14 24 42l22 28h-13L11 42l22-28Z" fill="#fff"/><path d="M61 24 47 42l14 18h-8L39 42l14-18Z" fill="#fff" opacity=".5"/></svg></button>
   <button id="R" aria-label="Right"><svg viewBox="0 0 70 84"><path d="m24 14 22 28-22 28h13l22-28-22-28Z" fill="#fff"/><path d="m9 24 14 18L9 60h8l14-18-14-18Z" fill="#fff" opacity=".5"/></svg></button>
-  <button id="H" aria-label="Handbrake, drift ke liye"><svg viewBox="0 0 54 54"><rect x="1" y="1" width="52" height="52" rx="11" fill="#cfd3d6" opacity=".38"/><path d="M7 43 11 33l9-2 3-6 7 5 15-12q4-2 5 1t-2 5L33 36l14-1v8Z" fill="#fff"/></svg></button>
+  <button id="H" aria-label="Handbrake, for drifting"><svg viewBox="0 0 54 54"><rect x="1" y="1" width="52" height="52" rx="11" fill="#cfd3d6" opacity=".38"/><path d="M7 43 11 33l9-2 3-6 7 5 15-12q4-2 5 1t-2 5L33 36l14-1v8Z" fill="#fff"/></svg></button>
   <button id="B" aria-label="Brake"><svg viewBox="0 0 66 88"><path fill-rule="evenodd" fill="#f0353f" d="M14 2h46q5 0 5 5l-4 45-10 26q-2 7-9 8H13q-7 0-8-7L1 48 9 7q1-5 5-5ZM19 17q-4 0-4 4t4 4h31q4 0 4-4t-4-4ZM17 38q-4 0-4 4t4 4h31q4 0 4-4t-4-4ZM16 59q-4 0-4 4t4 4h26q4 0 4-4t-4-4Z"/></svg></button>
   <button id="U" aria-label="Gas"><svg viewBox="0 0 70 116"><path fill-rule="evenodd" fill="#9ad62a" d="M30 2h35q4 0 4 5l-14 104q-1 4-5 4H5q-5 0-4-5l6-42q1-5 6-5h5l7-57q1-4 5-4ZM36 14q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM33 33q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM30 52q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM18 73q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500ZM15 93q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500Z"/></svg></button>
   <button id="N" aria-label="Nitro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0b5f70" opacity=".6"/><circle cx="32" cy="32" r="29" stroke="#27d8ee" stroke-width="3.500" stroke-dasharray="40 5.550"/><circle cx="32" cy="32" r="23" stroke="#27d8ee" stroke-width="1.500" opacity=".7"/><path fill-rule="evenodd" fill="#5cecff" d="M39 12q-1 8 4 14t4 12a15 15 0 0 1-30 0q0-8 7-12 5-3 8-4 5-3 7-10ZM32 31a7 7 0 1 0 0 14 7 7 0 0 0 7-7q0-4-2-8-1 2-5 1Z"/></svg></button>
@@ -128,19 +125,19 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 <section class="card" id="menu">
   <h1 id="mt">Drift Island</h1>
   <p id="purse"></p>
-  <p id="intro">Bada sheher, gaon, pahaad, registan, jheel, race track aur highway. Drift karo, paise kamao, gaadi modify karo. Rang ke gol ghere mein jao to mission milega.</p>
+  <p id="intro">City, villages, mountain, desert, lake, race track and highway. Drift, earn cash and build your car. Drive into a coloured ring to get a mission.</p>
   <div id="mb">
-    <button id="go" class="pr" disabled>Island ban raha hai...</button>
+    <button id="go" class="pr" disabled>Building the island...</button>
     <button id="gar" class="pl" disabled>Garage</button>
     <button class="pl" data-pane="set" aria-expanded="false">Settings</button>
   </div>
   <div class="pane" id="set" hidden>
-    <div class="row" id="sky"><span>Mausam</span></div>
+    <div class="row" id="sky"><span>Weather</span></div>
     <div class="row" id="grade"><span>Colour grading</span></div>
     <div class="row" id="gfx"><span>Quality</span></div>
     <ul class="keys">
-      <li><b>W A S D</b>ya arrows</li><li><b>Space</b>drift</li>
-      <li><b>Shift</b>nitro</li><li><b>R</b>road par wapas</li>
+      <li><b>W A S D</b>or arrows</li><li><b>Space</b>drift</li>
+      <li><b>Shift</b>nitro</li><li><b>R</b>back to the road</li>
       <li><b>M</b>map</li><li><b>C</b>camera</li>
     </ul>
   </div>
@@ -149,8 +146,8 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
   <div id="ot"></div><h2 id="on"></h2><p id="od"></p><dl id="or"></dl><div id="oa"></div>
 </section>
 <section class="card" id="garage" aria-label="Garage" hidden>
-  <div id="gh"><span id="gc"></span><button id="gx" class="pl">Bahar jao</button></div>
-  <div id="gs"><button id="gp" aria-label="Pichhli gaadi"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div><span id="gname"></span><span id="gtype"></span></div><button id="gn" aria-label="Agli gaadi"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <div id="gh"><span id="gc"></span><button id="gx" class="pl">Exit</button></div>
+  <div id="gs"><button id="gp" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div><span id="gname"></span><span id="gtype"></span></div><button id="gn" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
   <div id="gt"></div><div id="gb"></div>
 </section>
 
@@ -158,9 +155,11 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 <script src="gfx.js"></script>
 <script src="world.js"></script>
 <script src="town.js"></script>
+<script src="lake.js"></script>
 <script src="city.js"></script>
 <script src="cars.js"></script>
 <script src="life.js"></script>
+<script src="garage.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
