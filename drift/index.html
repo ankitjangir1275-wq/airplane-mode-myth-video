@@ -97,7 +97,8 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:154px;height:116px}#speed{--g:122px;left:172px;top:7px}#total{left:14px;top:132px;font-size:25px}#total small{font-size:15px;margin-top:2px}#job{max-width:calc(100% - 510px);left:calc(50% + 66px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{padding:8px 46px 8px max(14px,env(safe-area-inset-left));width:50%}#gh h2{font-size:24px}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
 @media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
 @media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
-@media(max-height:520px) and (min-width:500px){#intro{display:none}#mb{grid-template-columns:3fr 2fr;margin-bottom:10px}#menu .row{margin-bottom:0}#menu h1{font-size:34px}#menu{width:min(470px,60%);padding:14px 18px}#go,#gar{grid-column:auto}}
+@media(max-height:520px) and (min-width:500px){#intro{display:none}#mb{grid-template-columns:3fr 2fr;margin-bottom:10px}#menu .row{margin-bottom:6px}#menu .row>span{width:84px;margin:0}#menu .row button{min-height:44px}#menu h1{font-size:34px}#menu{width:min(470px,60%);padding:14px 18px}#go,#gar{grid-column:auto}}
+#meter{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:5;padding:1px 9px;border-radius:8px;background:#0d1014a6;color:var(--y);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none}
 </style>
 </head>
 <body class="menu">
@@ -122,6 +123,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
   <button id="U" aria-label="Gas"><svg viewBox="0 0 70 116"><path fill-rule="evenodd" fill="#9ad62a" d="M30 2h35q4 0 4 5l-14 104q-1 4-5 4H5q-5 0-4-5l6-42q1-5 6-5h5l7-57q1-4 5-4ZM36 14q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM33 33q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM30 52q-4 0-4 3.500t3 3.500h20q4 0 4-3.500t-3-3.500ZM18 73q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500ZM15 93q-4 0-4 3.500t3 3.500h29q4 0 4-3.500t-3-3.500Z"/></svg></button>
   <button id="N" aria-label="Nitro"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0b5f70" opacity=".6"/><circle cx="32" cy="32" r="29" stroke="#27d8ee" stroke-width="3.500" stroke-dasharray="40 5.550"/><circle cx="32" cy="32" r="23" stroke="#27d8ee" stroke-width="1.500" opacity=".7"/><path fill-rule="evenodd" fill="#5cecff" d="M39 12q-1 8 4 14t4 12a15 15 0 0 1-30 0q0-8 7-12 5-3 8-4 5-3 7-10ZM32 31a7 7 0 1 0 0 14 7 7 0 0 0 7-7q0-4-2-8-1 2-5 1Z"/></svg></button>
 </div>
+<div id="meter" hidden></div>
 <section class="card" id="menu">
   <h1 id="mt">Drift Island</h1>
   <p id="purse"></p>
@@ -130,7 +132,9 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
     <button id="go" class="pr" disabled>Building the island...</button>
     <button id="gar" class="pl" disabled>Garage</button>
   </div>
-  <div class="row" id="grade"><span>Colour grading</span></div>
+  <div class="row" id="gfx"><span>Quality</span></div>
+  <div class="row" id="fps"><span>FPS limit</span></div>
+  <div class="row" id="fpss"><span>Show FPS</span></div>
 </section>
 <section class="card" id="offer" role="dialog" aria-labelledby="on" hidden>
   <div id="ot"></div><h2 id="on"></h2><p id="od"></p><dl id="or"></dl><div id="oa"></div>
