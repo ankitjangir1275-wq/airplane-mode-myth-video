@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Drift Island</title>
-<meta name="claude:search" content="A 3D open world car drifting game in English. The player roams a big ragged island with a city of towers, traffic and walking people, a seaside village, a lake village with a ford to splash through, railway crossings, a race track, stunt park, mountain road, airport, harbour, highway and desert. Drift for points, take twenty-one missions (drift, races against rivals, deliveries, time gates, top speed, stunts) from a card with details, time and prize, earn coins, and buy, repaint and upgrade seven cars, a rally car among them, in a workshop garage. Dynamic weather from golden light to storm and night, bounce light, sun shafts, fog, wet road reflections, colour grading; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
+<meta name="claude:search" content="A 3D open world car drifting game in English. The player roams a big ragged island with a city of towers, traffic and walking people, a seaside village, a lake village with a ford to splash through, railway crossings, a race track, stunt park, mountain road, airport, harbour, highway and desert. Drift for points, take twenty-one missions (drift, races against rivals, deliveries, time gates, top speed, stunts) from a card with details, time and prize, earn coins, and buy, repaint and upgrade eight cars, a rally car among them, in a workshop garage. Dynamic weather from golden light to storm and night, bounce light, sun shafts, fog, wet road reflections, colour grading; keyboard, touch and gamepad. A free-roam arcade racing game by The What If Show.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:L;src:url(fonts/LilitaOne-Regular.ttf)}
@@ -62,11 +62,13 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 #or{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px;border-top:1px solid var(--ln);padding-top:12px}
 #or dt{color:var(--dim)}#or dd{margin:0;white-space:pre-wrap}
 #oa{display:flex;flex-wrap:wrap;gap:10px}#oa button{flex:1 1 auto}
-#garage{right:12px;top:12px;bottom:12px;width:min(42%,520px);padding:14px 18px;display:flex;flex-direction:column;overflow:hidden}
+#garage{left:0;top:0;bottom:0;width:min(46%,540px);padding:16px 64px 14px max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;overflow:hidden;border:0;border-radius:0;background:linear-gradient(100deg,#0b0f14f2 60%,#0b0f14b8);clip-path:polygon(0 0,100% 0,calc(100% - 48px) 100%,0 100%)}
+#gh h2{margin:0;font-size:32px;line-height:1;font-style:italic;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.cars{list-style:none;margin:0 0 12px;padding:0}.cars button{width:100%;min-height:44px;display:flex;align-items:center;gap:14px;background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--ln);border-radius:0;padding:4px 10px;text-align:left;font-size:18px}.cars i{font-style:normal;color:var(--dim);font-size:15px}.cars b{flex:1;font-weight:500}.cars small{color:var(--dim);font-size:15px}.cars button[aria-current=true]{border-left-color:#ff9d2e;background:linear-gradient(90deg,#ff9d2e40,transparent)}
 #gh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #gc{color:var(--y);font-size:24px;font-weight:700}
 #gs{display:flex;align-items:center;gap:10px;margin:8px 0}
-#gs div{flex:1;text-align:center}
+#gs div{flex:1}
 #gname{display:block;font-size:30px;line-height:1;font-weight:700}#gtype{color:var(--dim);font-size:16px}
 #gt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 #gt button{min-width:0;min-height:44px;font-size:17px}
@@ -77,7 +79,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 .bars b{font-size:16px;text-align:right}
 .up{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
 .up small{display:block;color:var(--dim)}.up button{white-space:nowrap}
-@media(max-aspect-ratio:1/1){#garage{left:10px;right:10px;width:auto;top:auto;bottom:10px;height:48%}#menu{left:14px;right:14px;width:auto;top:auto;bottom:14px;margin:0}}
+@media(max-aspect-ratio:1/1){#garage{left:10px;right:10px;width:auto;top:auto;bottom:10px;height:50%;padding:12px 16px;clip-path:none;border-radius:16px;background:#0b0f14ec}#menu{left:14px;right:14px;width:auto;top:auto;bottom:14px;margin:0}}
 @media(pointer:coarse){
  #pads{display:block}.keys{display:none}
  #pads{--s:1}
@@ -95,7 +97,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 @media(max-height:620px){#drift{top:50px!important;font-size:42px}#msg{top:128px!important;font-size:27px}}
 @media(pointer:coarse) and (max-width:400px){#pads{--s:.88}}
 /* phone held sideways: map in the corner; score, speed and nitro beside it, nothing on top of anything */
-@media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:154px;height:116px}#speed{--g:122px;left:172px;top:7px}#total{left:14px;top:132px;font-size:25px}#total small{font-size:15px;margin-top:2px}#job{max-width:calc(100% - 510px);left:calc(50% + 66px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{top:6px;bottom:6px;right:6px;padding:8px 12px;width:46%}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
+@media(pointer:coarse) and (max-height:520px) and (min-width:500px){#map:not(.big){left:12px;top:10px;width:154px;height:116px}#speed{--g:122px;left:172px;top:7px}#total{left:14px;top:132px;font-size:25px}#total small{font-size:15px;margin-top:2px}#job{max-width:calc(100% - 510px);left:calc(50% + 66px);font-size:17px;padding:5px 10px}#menu,#offer{padding:14px 18px}#menu h1{font-size:34px}#garage{padding:8px 46px 8px max(14px,env(safe-area-inset-left));width:50%}#gh h2{font-size:24px}#gs{margin:2px 0}#gt{margin-bottom:6px}#gname{font-size:24px}#on{font-size:28px}#or{gap:2px 14px;margin-bottom:10px;padding-top:8px}}
 @media(pointer:coarse) and (max-width:350px){#pads{--s:.8}}
 @media(pointer:coarse) and (min-width:640px){#pads{--s:1.08}#L{left:18px!important}#R{left:126px!important}#U{right:22px}#B{right:112px}#H{right:206px}#N{right:122px}}
 </style>
@@ -146,8 +148,8 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
   <div id="ot"></div><h2 id="on"></h2><p id="od"></p><dl id="or"></dl><div id="oa"></div>
 </section>
 <section class="card" id="garage" aria-label="Garage" hidden>
-  <div id="gh"><span id="gc"></span><button id="gx" class="pl">Exit</button></div>
-  <div id="gs"><button id="gp" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div><span id="gname"></span><span id="gtype"></span></div><button id="gn" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <div id="gh"><h2>Garage</h2><span id="gc"></span><button id="gx" class="pl">Exit</button></div>
+  <div id="gs"><div><span id="gname"></span><span id="gtype"></span></div><button id="gp" aria-label="Previous car"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="gn" aria-label="Next car"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
   <div id="gt"></div><div id="gb"></div>
 </section>
 
