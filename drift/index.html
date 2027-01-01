@@ -46,6 +46,7 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 #menu h1{margin:0;font-size:clamp(38px,7vw,56px);line-height:.95;text-wrap:balance}
 #purse{color:var(--y);margin:6px 0 10px;white-space:pre-wrap}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.five>span{grid-column:1/-1}.five button{padding-left:2px!important;padding-right:2px!important;min-width:0;font-size:15px}
 .row>span{width:100%;color:var(--dim);font-size:16px;margin-bottom:-4px}
 .row button[aria-pressed=true],#gt button[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}
 .txt{padding:0 14px}.sw{border-radius:50%;min-width:44px;min-height:44px;width:44px;height:44px;border-color:#ffffff66}
@@ -67,8 +68,8 @@ svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentCol
 #gs{display:flex;align-items:center;gap:10px;margin:8px 0}
 #gs div{flex:1}
 #gname{display:block;font-size:30px;line-height:1;font-weight:700}#gtype{color:var(--dim);font-size:16px}
-#gt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-#gt button{min-width:0;min-height:44px;font-size:17px}
+#gt{display:grid;grid-template-columns:repeat(5,auto);gap:6px;margin-bottom:12px}
+#gt button{min-width:0;padding-left:4px;padding-right:4px;min-height:44px;font-size:17px}
 #gb{flex:1;min-height:0;overflow:auto;touch-action:pan-y;padding:3px;overscroll-behavior:contain}
 #gb>.pr{width:100%;min-height:52px}
 .bars{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;align-items:center;margin-bottom:14px}
