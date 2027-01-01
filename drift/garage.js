@@ -34,7 +34,7 @@ function build(scene, env) {
   g.position.set(0, Y, 0); g.visible = false; scene.add(g);
   // the room as a light source for paint and glass
   const s = new THREE.Scene(), b = new THREE.Mesh(box(26, 11, 48), new THREE.MeshBasicMaterial({ color: '#2b2e33', side: THREE.BackSide })); s.add(b); for (const [x, z, w, d, k] of [[0, 0, 6, 7, 5], [-8, 0, .7, 40, 7], [8, 0, .7, 40, 7]]) { const m = new THREE.Mesh(box(w, .1, d), glow('#eef3ff', k)); m.position.set(x, 5, z); s.add(m); } for (const q of [-1, 1]) { const m = new THREE.Mesh(box(.1, .8, 40), glow(q < 0 ? '#ff8a40' : '#54c8ff', 1.3)); m.position.set(q * 12.5, 1.5, 0); s.add(m); }
-  return { g, Y, env: env(s) };
+  return { g, Y, env: env(s), again: () => env(s) };
 }
 return { build, Y };
 })();

@@ -150,7 +150,8 @@ function addSolid(o) { const e = o.r || 0, t = o.a ? Math.hypot(o.w, o.d) : 0, w
 function solids(x, z) { const out = new Set(), i = Math.floor(x / SC), j = Math.floor(z / SC); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const o of solid.get((i + a) * 4096 + j + b) || []) out.add(o); return out; }
 
 // ---- drawing helpers
-const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; };
+// these pictures are kept in ordinary memory: a browser empties canvases kept on the graphics card when the card resets, and roads and leaves would vanish
+const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.encoding = THREE.sRGBEncoding; return t; };
 class Geo { // collects coloured, textured quads into one mesh
   constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; }
   quad(v, n, uv, col) { const b = this.p.length / 3; for (let k = 0; k < 4; k++) { this.p.push(...v[k]); this.n.push(...n); this.u.push(...uv[k]); this.c.push(col.r, col.g, col.b); } this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); }

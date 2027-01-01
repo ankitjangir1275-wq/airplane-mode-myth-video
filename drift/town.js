@@ -4,7 +4,7 @@ const PI = Math.PI, V3 = THREE.Vector3;
 // one picture sheet of 4 x 4 wall materials, each with its own relief and gloss
 const T = { TIMBER: 0, SLAT: 1, PLASTER: 2, SHOJI: 3, DOOR: 4, STUCCO: 5, BOARD: 6, ROOF: 7, STONE: 8, BLOCK: 9, TILEWIN: 10, SHOP: 11, PLAIN: 12, BALC: 13, VEND: 14, CORR: 15 };
 function sheet(W) {
-  const R = W.rn2, S = 256, lit = document.createElement('canvas'); lit.width = lit.height = 512; const lc = lit.getContext('2d'); lc.fillStyle = '#000'; lc.fillRect(0, 0, 512, 512);
+  const R = W.rn2, S = 256, lit = document.createElement('canvas'); lit.width = lit.height = 512; const lc = lit.getContext('2d', { willReadFrequently: true }); lc.fillStyle = '#000'; lc.fillRect(0, 0, 512, 512);
   const glow = (x, y, w, h, c = '#ffc476') => { const g = lc.createLinearGradient(0, y / 2, 0, (y + h) / 2); g.addColorStop(0, c); g.addColorStop(1, '#7a4a1c'); lc.fillStyle = g; lc.fillRect(x / 2, y / 2, w / 2, h / 2); };
   const o = W.surface(1024, 1024, (raw, a, b, m) => {
     const at = (t, f) => { const X = t % 4 * S, Y = (t >> 2) * S; for (const c of [a, b, m]) { c.save(); c.beginPath(); c.rect(X, Y, S, S); c.clip(); } f((x, y, w, h, ...q) => raw(X + x, Y + y, w, h, ...q), X, Y); for (const c of [a, b, m]) c.restore(); };

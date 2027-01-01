@@ -40,6 +40,8 @@ const sun = new THREE.DirectionalLight('#fff', 1), SH = 64; sun.castShadow = tru
 const hemi = new THREE.HemisphereLight('#fff', '#443c34', 0); scene.add(hemi); // extra light from the open sky for streets in shade
 const lamp = new THREE.SpotLight('#ffe6bd', 0, 80, .44, .9, 1.3); scene.add(lamp, lamp.target); const street = [0, 1].map(() => { const l = new THREE.PointLight('#ffc987', 0, 26, 1.6); scene.add(l); return l; }); const flood = new THREE.PointLight('#ffe2b0', 0, 130, 1.3); scene.add(flood);
 let side = false; // while the garage panel is open the car is drawn in the free part of the screen
+// the graphics card can reset (too little memory, the laptop sleeps, another app). three.js uploads everything again; the pictures drawn once, sky light and far shadows, are made again here, a step lighter than before
+cv.addEventListener('webglcontextrestored', () => setTimeout(() => { if (!world) return; sharp(Math.min(STEPS.length - 1, lv + 1)); light(true); if (shop) shop.env = shop.again(); if (gar.on) { scene.environment = shop.env; street.forEach(l => l.intensity = 1.1); } }, 0));
 function fit() { const w = innerWidth, h = innerHeight; G.size(w, h); cam.aspect = w / h; if (side) w > h ? cam.setViewOffset(w, h, w * -.21, 0, w, h) : cam.setViewOffset(w, h, 0, h * .24, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 // every quality keeps all its effects; what gives way on a slower machine is the sharpness, one small step at a time, until the frame rate holds
 const STEPS = [1, .88, .78, .7, .6]; let lv = 0, from = 0, flat = false, luck = 0, good = 0, load = 0, before = 0;
@@ -458,7 +460,7 @@ function camera(dt) {
 // ---- map
 const mapC = document.createElement('canvas'), mv = $('map').firstChild, mx = mv.getContext('2d'); const MS = 1600, mk = MS / World.SIZE, w2 = v => (v + World.HALF) * mk;
 function drawMap() {
-  mapC.width = mapC.height = MS; const c = mapC.getContext('2d'); c.fillStyle = '#1d5468'; c.fillRect(0, 0, MS, MS); 
+  mapC.width = mapC.height = MS; const c = mapC.getContext('2d', { willReadFrequently: true }); c.fillStyle = '#1d5468'; c.fillRect(0, 0, MS, MS); 
   { const n = World.SIZE / World.CELL, d = c.createImageData(n, n), hex = {}; const put = (q, h) => { const v = hex[h] = hex[h] || [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); d.data.set([...v, 255], q); };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const h = World.H[World.vi(i, j)], x = i * World.CELL - World.HALF, z = j * World.CELL - World.HALF; put((j * n + i) * 4, h < 0 ? '#1b3f52' : World.inCity(x, z, 14) ? '#4b5158' : h < 3 ? '#b8a57e' : World.dune(x, z) < 360 ? '#b98654' : h > 75 ? '#75685a' : h > 28 ? '#43573a' : '#5f6d42'); }
     const t = document.createElement('canvas'); t.width = t.height = n; t.getContext('2d').putImageData(d, 0, 0); c.drawImage(t, 0, 0, MS, MS); }
