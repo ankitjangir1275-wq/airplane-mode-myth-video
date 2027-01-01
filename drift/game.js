@@ -69,7 +69,7 @@ function lights() { const v = Math.max(sm(.3, .7, now.night), .3 * cl(now.rain |
 
 // ---- state and input
 const START = { x: 3.9, z: -262, a: 0 }, AX = Cars.AX;
-const st = { x: START.x, z: START.z, y: 6, a: START.a, vx: 0, vz: 0, vy: 0, w: 0, steer: 0, air: 0, drifting: false, slip: 0, spd: 0, nos: .5, boost: false, road: true, lastRoad: { ...START }, roll: 0, pitch: 0, gas: 0, brk: 0, hand: false };
+const st = { x: START.x, z: START.z, y: 6, a: START.a, vx: 0, vz: 0, vy: 0, w: 0, steer: 0, air: 0, drifting: false, slip: 0, aim: 0, aimV: 0, don: 0, full: 0, rev: 0, whip: 0, pull: 0, spin: 0, lane: 0, calm: 0, again: 0, grip: P.grip, steer: 0, spd: 0, nos: .5, boost: false, road: true, lastRoad: { ...START }, roll: 0, pitch: 0, gas: 0, brk: 0, hand: false };
 const sus = { y: 0, vy: 0, p: 0, vp: 0, r: 0, vr: 0, w: [0, 0, 0, 0], jolt: 0 }; // the body on its springs
 let playing = false, begun = false, score = 0, chain = 0, mult = 1, calmT = 0, dtime = 0, job = null, modal = null, camMode = 0, clock = 0, stuck = 0;
 const keys = new Set(), pad = {};
@@ -120,18 +120,21 @@ function drive(dt, I) {
     if (Math.abs(s.steer) > .7) { s.side = Math.sign(s.steer); s.sideT = 0; } else s.sideT = (s.sideT ?? 9) + dt; s.hold = Math.abs(s.steer) > .95 && I.g && !I.b && vf > 17 ? (s.hold || 0) + dt : 0;
     const flick = I.g && !I.b && vf > 13 && !off && ((Math.abs(I.s) > .6 && s.sideT < .4 && I.s * s.side < 0 && I.s * s.steer > 0) || s.hold > .8);
     // the slide angle runs past 90 degrees, so the car can swing right round, travel backwards and swing out again
-    const raw = Math.atan2(vr, vf), start = vf > 2.5 && vf <= 8 ? I.h && I.g && Math.abs(s.steer) > .5 : vf > 8 ? I.h || flick || Math.abs(raw) > .3 || s.lock > .14 : vf < -6 && I.h && Math.abs(I.s) > .4;
+    const raw = Math.atan2(vr, vf), start = vf > 2.5 && vf <= 8 ? (I.h || s.again > 0) && I.g && Math.abs(s.steer) > .5 : vf > 8 ? I.h || flick || Math.abs(raw) > .3 || s.lock > .35 : vf < -6 && I.h && Math.abs(I.s) > .4;
     if (s.drifting) s.slip = raw + 2 * PI * Math.round((s.slip - raw) / (2 * PI)); else s.slip = sp0 > 3 && vf > 0 ? raw : 0;
     if (!s.drifting && start) { s.drifting = true; s.flat = s.spin = s.pull = 0; s.soft = true; if (vf < 0) s.slip = Math.sign(-I.s) * Math.abs(raw); s.aim = s.slip; s.aimV = I.h ? -I.s * 1.6 : 0; }
     if (Math.abs(s.slip) > PI + .05 && s.drifting) { const k = Math.sign(s.slip) * 2 * PI; s.slip -= k; s.aim -= k; } // past half a turn it is a slide from the other side
     const sl = Math.abs(s.slip); if (s.drifting && sl > .55 && !I.b) s.soft = false;
-    s.flat = s.drifting && !I.h && sl < .12 && Math.abs(s.steer) < .5 ? (s.flat || 0) + dt : 0; s.full = s.drifting && I.g && !I.b && Math.abs(s.steer) > .9 && s.slip * s.steer < 0 ? (s.full || 0) + dt * (I.h ? 2 : 1) : 0; s.don = s.full ? sm(.55, 1.2, s.full + (sp0 < 12 ? 1 : 0)) : Math.max(0, (s.don || 0) - dt * 4);
+    s.flat = s.drifting && !I.h && sl < .12 && Math.abs(s.steer) < .5 ? (s.flat || 0) + dt : 0; s.full = s.drifting && !s.rev && !(s.calm > 0) && I.g && !I.b && Math.abs(s.steer) > .9 && s.slip * s.steer < 0 ? (s.full || 0) + dt * (I.h ? 2 : 1) : 0; s.don = s.full ? sm(1.9, 2.7, s.full + (sp0 < 12 && I.h ? 1.5 : 0)) : Math.max(0, (s.don || 0) - dt * 4);
     s.lock = I.b && Math.abs(s.steer) > .9 && vf > 11 ? (s.lock || 0) + dt : 0;
     // brake in a drift, or the handbrake held with the wheel turned: the tail comes round, 90 degrees, backwards, as far as you hold it, while the car slides on along its old line
-    if (!I.b || !s.drifting) s.whip = 0; else if (Math.abs(s.steer) > .3 || s.whip) s.whip = (s.whip || 0) + dt; s.pull = s.drifting && I.h && !I.g && (Math.abs(s.steer) > .3 || s.pull > .3) ? (s.pull || 0) + dt : 0;
-    s.spin = cl((s.spin || 0) + dt * (s.whip && Math.abs(s.steer) > .3 ? (s.soft ? 1.5 : 5) : -5), 0, 1); const sw = Math.max(s.spin, sm(.3, 1.1, s.pull));
-    if (s.drifting && (sp0 < 2.2 || s.flat > .4)) { s.drifting = false; s.park = I.b; s.a0 = clock; if (vf < 0) s.slip = 0; }
-    const top = P.top * (off ? (P.off ? 1 : .94) : 1); let acc = I.g * (vf < 0 ? (s.drifting ? 11 : 24) : P.acc * (off ? .9 : 1) * (s.drifting ? .3 * (1 - (s.don || 0)) * (1 - sw * (I.h ? 1 : 0)) : 1) * Math.max(0, 1 - vf / top) + 1.5 * (vf < top)); // grass keeps your speed; it is looser and bumpy instead
+    if (!I.b || !s.drifting) s.whip = 0; else if (Math.abs(I.s) > .3 || s.whip) s.whip = (s.whip || 0) + dt; s.pull = s.drifting && I.h && !I.g && (Math.abs(s.steer) > .3 || s.pull > .3) ? (s.pull || 0) + dt : 0;
+    s.spin = cl((s.spin || 0) + dt * (s.whip && Math.abs(I.s) > .3 && I.s * s.steer > 0 ? (s.soft ? 1.5 : 5) : -5), 0, 1); const sw = Math.max(s.spin, sm(.3, 1.1, s.pull));
+    // brake (or handbrake) with a side held in a drift: the car spins right round to that side, circle after circle, and never stops half way. Let go or press the gas and it finishes the circle and drives out drifting to the same side
+    s.calm = Math.max(0, (s.calm || 0) - dt); s.again = Math.max(0, (s.again || 0) - dt); if (!s.drifting) s.rev = 0; else if (Math.abs(s.steer) > .3 && I.s * s.steer > .1 && s.rev !== -Math.sign(s.steer) && (s.rev ? I.b || I.h : s.whip > (s.soft ? .8 : .12) || s.pull > .4)) { s.rev = -Math.sign(s.steer); s.turned = 0; }
+    if (s.rev) { s.turned += Math.abs(s.w) * dt; const at = Math.atan2(Math.sin(s.slip), Math.cos(s.slip)) * s.rev, held = I.b || I.h; if (held && !I.g && sp0 < 5.2 && s.turned > 2 && at > -.6 && at < -.3) { s.rev = 0; s.again = 3; s.drifting = false; s.park = true; s.a0 = clock; } else if (!held && s.turned > 1.2 && at > -.3 && at < .9) { s.rev = s.whip = s.pull = s.spin = s.full = s.don = 0; s.calm = 1.3; s.aim = s.slip; s.aimV = s.w; } }
+    if (s.drifting && !s.rev && (sp0 < 2.2 || s.flat > .4)) { s.drifting = false; s.park = I.b; s.a0 = clock; if (vf < 0) s.slip = 0; }
+    const top = P.top * (off ? (P.off ? 1 : .94) : 1); let acc = I.g * (vf < 0 ? (s.drifting ? 11 : 24) : P.acc * (off ? .9 : 1) * (s.drifting ? (s.rev ? 0 : lp(.85, .3, sm(9, 20, sp0))) * (1 - (s.don || 0)) * (1 - sw * (I.h ? 1 : 0)) : 1) * Math.max(0, 1 - vf / top) + 1.5 * (vf < top)); // grass keeps your speed; it is looser and bumpy instead
     if (I.n && s.nos > 0 && I.g) { s.boost = true; s.nos = Math.max(0, s.nos - dt * .3 / P.nos); acc += P.acc * Math.max(0, 1 - vf / (P.top * 1.38)); }
     if (!I.b) s.park = false; if (s.park) { acc = 0; vf *= Math.exp(-dt * 9); } // after a spin the brake holds the car still; press it again to go backwards
     else if (I.b && !s.drifting) acc -= vf > .5 ? (23 * P.brk * (off ? .8 : 1)) * s.bp * lp(.45, 1, cl(vf / 6)) : 13 * Math.max(0, 1 + vf / 17);
@@ -143,19 +146,21 @@ function drive(dt, I) {
     const on = Math.min(1, Math.abs(s.steer)), d0 = -Math.sign(s.steer), full = s.drifting && sl > 2.35 && !I.b && !I.h && !(on > .08 && d0 * s.slip < 0); // let go when the car is nearly backwards and it swings on round to the front
     const aim = !s.drifting ? 0 : full ? Math.sign(s.slip) * 2 * PI : on > .08 ? d0 * on * lp(lp((I.h ? .98 : I.g ? .9 : .58) * lp(1, P.turn, .5), 1.05, s.don), 2.6, sw) : I.h || s.whip ? s.slip : s.slip * .4;
     // the car has weight: the angle glides to where you ask. Press the other way and the front wheels go first, the slide carries on, then the tail swings through to the other side
-    if (s.drifting) { const k = s.soft && I.b ? 3.6 : I.b && s.spin > .1 ? 5.6 : I.h ? lp(5, 3.4, sm(.2, .5, s.pull)) : full ? 2.6 : sl > 1.3 ? 4.2 : 3.7; s.aimV += (k * k * (aim - s.aim) - 2 * k * s.aimV) * dt; s.aim += s.aimV * dt; }
+    if (s.rev) { s.aim = s.slip; s.aimV = 0; } else if (s.drifting) { const k = s.soft && I.b ? 3.6 : I.b && s.spin > .1 ? 5.6 : I.h ? lp(5, 3.4, sm(.2, .5, s.pull)) : full ? 2.6 : sl > 1.3 ? 4.2 : 3.7; s.aimV += (k * k * (aim - s.aim) - 2 * k * s.aimV) * dt; s.aim += s.aimV * dt; }
     // swing from one side to the other and the car's weight carries it straight on for a moment (s.lane, s.lt)
     { const d = Math.abs(s.steer) > .25 ? Math.sign(s.steer) : 0; if (s.whip) { if (!s.wb) { s.lane = 1; s.lt = 0; } s.lt = Math.min(s.lt, .8); s.lane = 1; if (d) s.ld = d; } else if (I.b || (I.h && !s.hb && s.lane && s.lt > .8)) { s.lane = 0; if (d) s.ld = d; } else if (!s.drifting) s.lane = 0; else if (I.h && !s.hb && !s.lane) { s.lane = 1; s.lt = .7; if (d) s.ld = d; } else if (d && d !== s.ld) { if (s.ld) { s.lane = 1; s.lt = 0; } s.ld = d; } if (s.lane && (s.lt = (s.lt || 0) + dt) > 3) s.lane = 0; if (!s.drifting) s.ld = d || (s.sideT < .4 ? s.side : 0); s.hb = I.h; s.wb = s.whip > 0; }
     const goal = (s.drifting ? lp((I.h ? 1 : I.g ? 1.35 : 1.8) * lp(.8, 1.15, on), .5, sw) * P.slide : P.grip) * loose * (s.road ? 1 - .16 * Gfx.U.uWet.value : 1); s.grip = (s.grip ?? goal) + (goal - (s.grip ?? goal)) * (1 - Math.exp(-dt * (goal < s.grip ? 14 : 4.5))); const grip = s.grip, before = Math.hypot(vf, vr); vr *= Math.exp(-grip * dt);
-    const after = Math.hypot(vf, vr); if (s.drifting && after > .1) { const k = lp(1, before / after, .97) * (I.b ? Math.max(0, 1 - (I.g ? 4.5 : 9.5) * (s.whip ? lp(.55, 1, sm(.6, 1.1, s.whip)) : 1) * s.bp * dt / after) : 1) * Math.max(0, 1 - 13 * sm(.3, .7, s.pull) * dt / after); vf *= k; vr *= k; { const n = Math.hypot(vf, vr), q = Math.max(0, 1 - (I.g ? 4.2 : 7) * Math.abs(Math.sin(s.slip)) * (1 - s.don) * dt / Math.max(n, 1)); vf *= q; vr *= q; } } // brakes slow a sliding car along its path, not along its nose
+    const after = Math.hypot(vf, vr); if (s.rev && after > .1) { const n = before > 4.6 ? Math.max(4.6, before - (I.b || I.h ? 8 : I.g ? 2.5 : 5) * dt) : before + Math.min(4.6 - before, 6 * dt), k = n / after; vf *= k; vr *= k; } // the slide loses speed steadily, and keeps just enough to finish its circle
+    else if (s.drifting && after > .1) { const k = lp(1, before / after, .97) * (I.b ? Math.max(0, 1 - (I.g ? 4.5 : 9.5) * (s.whip ? lp(.55, 1, sm(.6, 1.1, s.whip)) : 1) * s.bp * dt / after) : 1) * Math.max(0, 1 - 13 * sm(.3, .7, s.pull) * dt / after); vf *= k; vr *= k; { const n = Math.hypot(vf, vr), q = Math.max(0, 1 - (I.g ? 4.2 : 7) * Math.abs(Math.sin(s.slip)) * (1 - s.don) * dt / Math.max(n, 1)); vf *= q; vr *= q; } } // brakes slow a sliding car along its path, not along its nose
     let path = grip * Math.sin(s.slip) * Math.cos(s.slip); // how fast the direction of travel turns
-    { const r0 = path; if (s.lane) path = lp(r0 * .12, r0, s.whip || s.pull > .3 ? 0 : sm(.35, 1, s.lt)); // the car's weight carries it on for a moment when the sides swap or the tail comes round. Nothing steers it along the road
+    { const r0 = path; if (s.lane || s.rev) path = lp(r0 * .12, r0, s.rev || s.whip || s.pull > .3 ? 0 : sm(.35, 1, s.lt)); else if (s.drifting && I.g) path *= lp(.28, 1, sm(1.1, 2.3, s.full)); // a drift bends its line gently, so it can be held in a lane; only a long full lock tightens it
+      // the car's weight carries it on for a moment when the sides swap or the tail comes round. Nothing steers it along the road
       if (s.don > 0) path = lp(path, -Math.sign(s.steer) * Math.min(2.8, 22 / Math.max(sp0, 1)), s.don); // full lock held: the circle tightens into a donut
       const e = (path - r0) * dt, c = Math.cos(e), q = Math.sin(e), v = vf; vf = v * c + vr * q; vr = vr * c - v * q;
       if (s.don > 0) { const n = Math.hypot(vf, vr), k = (n + cl(7.5 - n, -20 * dt, 9 * dt) * s.don) / Math.max(n, .1); vf *= k; vr *= k; } }
     const f = cl(sp0 / 7) * (vf < -.5 ? -1 : 1), max = Math.min(1.7, 21 / Math.max(sp0, 1));
-    const want = s.drifting ? cl(path + (s.aim - s.slip) * 5.5 + s.aimV, -lp(3.3, 5, sw), lp(3.3, 5, sw)) * cl(sp0 / 5) : -s.steer * (.45 + .55 * Math.abs(s.steer)) * f * max * P.turn;
-    s.w += (want - s.w) * (1 - Math.exp(-dt * (s.drifting ? lp(6.5, 10, sw) : 9) * lp(P.turn, 1, .4)));
+    const want = s.rev ? path + s.rev * lp(3.5, 4.6, sm(5, 14, sp0)) : s.drifting ? cl(path + (s.aim - s.slip) * 5.5 + s.aimV, -lp(3.3, 5, sw), lp(3.3, 5, sw)) * cl(sp0 / 5) : -s.steer * (.45 + .55 * Math.abs(s.steer)) * f * max * P.turn;
+    s.w += (want - s.w) * (1 - Math.exp(-dt * (s.drifting ? (s.rev ? 7 : lp(6.5, 10, sw)) : 9) * lp(P.turn, 1, .4)));
   } else { s.w *= Math.exp(-dt * .6); }
   s.a += s.w * dt;
   const c2 = Math.cos(s.a - s.w * dt), s2 = Math.sin(s.a - s.w * dt); s.vx = vf * s2 - vr * c2; s.vz = vf * c2 + vr * s2;
@@ -201,9 +206,9 @@ function hit() {
 function reset(msg) {
   if (job?.L) { const g = job.L.pts[job.k]; place(g.x, g.z, Math.atan2(g.tx, g.tz)); if (msg) say(msg); return; }
   const n = World.nearRoad(st.x, st.z, 6), p = msg ? st.lastRoad : n ? { x: n.p.x, z: n.p.z, a: Math.atan2(n.p.tx, n.p.tz) } : st.lastRoad;
-  Object.assign(st, { x: p.x, z: p.z, a: p.a, y: World.ground(p.x, p.z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false, slip: 0 }); chain = 0; mult = 1; dtime = 0; if (msg) say(msg); snapCam();
+  Object.assign(st, { x: p.x, z: p.z, a: p.a, y: World.ground(p.x, p.z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false, slip: 0, aim: 0, aimV: 0, don: 0, full: 0, rev: 0, whip: 0, pull: 0, spin: 0, lane: 0, calm: 0, again: 0, grip: P.grip, steer: 0 }); chain = 0; mult = 1; dtime = 0; if (msg) say(msg); snapCam();
 }
-function place(x, z, a) { Object.assign(st, { x, z, a, y: World.ground(x, z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false, slip: 0, steer: 0 }); chain = 0; mult = 1; dtime = 0; snapCam(); }
+function place(x, z, a) { Object.assign(st, { x, z, a, y: World.ground(x, z), vx: 0, vz: 0, vy: 0, w: 0, air: 0, drifting: false, slip: 0, aim: 0, aimV: 0, don: 0, full: 0, rev: 0, whip: 0, pull: 0, spin: 0, lane: 0, calm: 0, again: 0, grip: P.grip, steer: 0, steer: 0 }); chain = 0; mult = 1; dtime = 0; snapCam(); }
 function land() { const p = Math.round(st.air * 400); addScore(p); say(`Air time! +${p}`); thump(.3); st.nos = cl(st.nos + .2); puff(6); }
 
 // ---- score, challenges and the things you find
