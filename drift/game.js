@@ -44,15 +44,16 @@ let side = false; // while the garage panel is open the car is drawn in the free
 cv.addEventListener('webglcontextrestored', () => setTimeout(() => { if (!world) return; sharp(Math.min(STEPS.length - 1, lv + 1)); light(true); if (shop) shop.env = shop.again(); if (gar.on) { scene.environment = shop.env; street.forEach(l => l.intensity = 1.1); } }, 0));
 function fit() { const w = innerWidth, h = innerHeight; G.size(w, h); cam.aspect = w / h; if (side) w > h ? cam.setViewOffset(w, h, w * -.21, 0, w, h) : cam.setViewOffset(w, h, 0, h * .24, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
 // every quality keeps all its effects; what gives way on a slower machine is the sharpness, one small step at a time, until the frame rate holds
+// High starts sharper than the screen needs and never goes below what Medium shows at its best: on a slow machine it gives up extra passes and far details instead
 const STEPS = [1, .88, .78, .7, .6]; let lv = 0, from = 0, flat = false, luck = 0, good = 0, load = 0, before = 0;
-function sharp(k) { lv = k; Q.aa = k ? 2 : 4; const w = innerWidth, h = innerHeight, cap = [0, 1.3e6, 2.1e6, 3e6][Q.tier]; Q.out = Math.min(Math.max(maxR, 1), devicePixelRatio || 1, Math.sqrt(3.7e6 / (w * h))); Q.ratio = Math.max(.45, Math.min(maxR, devicePixelRatio || 1, Math.sqrt(cap / (w * h))) * STEPS[k]); (save.lv = save.lv || {})[Q.tier] = k; fit(); }
+function sharp(k) { lv = k; Q.aa = k ? 2 : 4; const w = innerWidth, h = innerHeight, cap = [0, 1.3e6, 2.1e6, 3e6][Q.tier]; Q.out = Math.min(Math.max(maxR, 1), devicePixelRatio || 1, Math.sqrt(3.7e6 / (w * h))); const dpr = devicePixelRatio || 1, med = Math.min(1.6, dpr, Math.sqrt(2.1e6 / (w * h))); Q.ratio = Q.tier === 3 ? lp(Math.max(med, Math.min(maxR, Math.max(dpr, 1.3), Math.sqrt(cap / (w * h)))), med, k / (STEPS.length - 1)) : Math.max(.45, Math.min(maxR, dpr, Math.sqrt(cap / (w * h))) * STEPS[k]); (save.lv = save.lv || {})[Q.tier] = k; fit(); }
 function steady(raw) { // called once a frame while you drive; raw is the real time the frame took
   if (raw > .4) { seen = slow = 0; return; } const last = STEPS.length - (load < 2 ? 2 : 1), goal = Math.min(60, save.fps || 60); seen += raw; slow++; if (seen < 1.6) return; const f = slow / seen; seen = slow = 0; if (TEST) return;
   if (f < goal * .87) { good = 0;
     if (before && f < before * 1.05 && !flat) { flat = true; sharp(from); } before = 0; // less sharpness did not help: give it back and thin out far details instead
-    if (!flat && lv < last) { from = lv; before = f; sharp(Math.min(last, lv + (f < goal * .55 ? 2 : 1))); } else if (load < 2) load++; else if (!save.gfx && Q.tier > 1) { quality(Q.tier - 1); save.gfx = 0; } }
+    if (!flat && lv < last) { from = lv; before = f; sharp(Math.min(last, lv + (f < goal * .55 ? 2 : 1))); } else if (load < 2) { load++; if (Q.tier === 3 && !Q.lite) { Q.lite = true; fit(); } } else if (!save.gfx && Q.tier > 1) { quality(Q.tier - 1); save.gfx = 0; } }
   else { before = 0; good += 1.6; if (lv && good > 40 && luck < 2) { luck++; good = 0; sharp(lv - 1); } } }
-function quality(t) { save.gfx = t; Q.tier = t || (touch ? 2 : 3); maxR = [0, 1.15, 1.6, 2][Q.tier]; if (save.lq !== 2) { save.lq = 2; save.lv = {}; } lv = Math.min(STEPS.length - 1, save.lv?.[Q.tier] || 0); luck = good = load = before = 0; flat = false; Gfx.U.uPom.value = [0, 0, 5, 7][Q.tier]; const n = [0, 1536, 2048, 2560][Q.tier]; sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = [0, 1, 1.3, 1.5][Q.tier]; if (world) { world.grass.visible = Q.tier > 1; world.grass.count = Q.tier > 2 ? 7600 : 4200; } sharp(lv); }
+function quality(t) { save.gfx = t; Q.tier = t || (touch ? 2 : 3); maxR = [0, 1.15, 1.6, 2][Q.tier]; Q.lite = false; if (save.lq !== 3) { save.lq = 3; save.lv = {}; } lv = Math.min(STEPS.length - 1, save.lv?.[Q.tier] || 0); luck = good = load = before = 0; flat = false; Gfx.U.uPom.value = [0, 0, 5, 7][Q.tier]; const n = [0, 1536, 2048, 2560][Q.tier]; sun.shadow.mapSize.set(n, n); sun.shadow.map?.dispose(); sun.shadow.map = null; sun.shadow.radius = [0, 1, 1.3, 1.5][Q.tier]; if (world) { world.grass.visible = Q.tier > 1; world.grass.count = Q.tier > 2 ? 7600 : 4200; } sharp(lv); }
 addEventListener('resize', () => sharp(lv));
 
 let world, car, look; const sunDir = new V3(), snap = new V3(), sr = new V3(), su = new V3();
@@ -417,9 +418,10 @@ const pipe = { up: 0, sp: 0, rest: 0, gas: 0, brk: 0, n: 0, t: 0, v: 0, npc: 0 }
 const tipAt = i => TV.copy(look.tips[i]).setY(look.tips[i].y + look.lift + sus.y).applyEuler(EU.set(st.pitch, st.a, st.roll, 'YXZ')).add(TW.set(st.x, st.y + ride, st.z)), TW = new V3();
 function breathe(dt) {
   const sa = Math.sin(st.a), ca = Math.cos(st.a), J = look.jet.material.uniforms, F = J.fire.value, wetPipe = st.wade || gar.on;
-  // crackles belong to two moments only: pressing the gas while still slow, and pressing the brake. Driving along is quiet, gear changes too
+  // crackles belong to two moments only: pulling away from a standstill, and the end of a braking that brings a fast car to a stop. While the car is moving, drifting or turning it never crackles, whatever you press
   pipe.up += ((st.spd - pipe.sp) / Math.max(dt, .001) - pipe.up) * (1 - Math.exp(-dt * 5)); pipe.sp = st.spd; /* how hard it pulls, for the engine note */ pipe.rest -= dt; const few = n => { if (pipe.rest < 0) { pipe.n = n + (Math.random() * 2 | 0); pipe.rest = 1.2; } };
-  if (st.gas > .5 && pipe.gas <= .5 && st.spd < 22) few(3); else if (st.brk && !pipe.brk && st.spd > 11) few(3);
+  if (st.gas > .5 && pipe.gas <= .5 && st.spd < 2) few(3); pipe.top = st.brk ? Math.max(pipe.top || 0, st.spd) : 0; if (st.brk && pipe.top > 11 && st.spd < 2.5) { pipe.top = 0; few(3); }
+  if (st.spd > 7 || st.drifting) pipe.n = 0;
   pipe.gas = st.gas; pipe.brk = st.brk; pipe.t -= dt; pipe.v -= dt; if (st.boost || wetPipe) pipe.n = 0;
   F.multiplyScalar(Math.exp(-dt * 11)); if (F.x < .04) F.x = 0; if (F.y < .04) F.y = 0;
   // one bang, one flame: the sound is made here and nowhere else, in the same moment the fire leaves the pipe
