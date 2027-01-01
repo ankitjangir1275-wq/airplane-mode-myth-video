@@ -50,12 +50,15 @@ The channel name is "The What If Show": use `logo/` and `banner/`. `brand/` hold
 `drift/` is a 3D open world drifting game (three.js r147, included in `drift/lib/`). No build step; run `cd drift && python3 -m http.server` and open the address it prints. Files, in the order the page loads them:
 
 - `gfx.js`: the renderer (volumetric clouds, HDR sky light, PBR materials, soft shadows, road and car reflections, particles, edge smoothing, one colour grade, raindrops on the lens, Gerstner sea, wind, falling leaves)
+- `photos.js`: brick, plaster, concrete and soil textures from Poly Haven (CC0)
+- `models.js`: touring car, trees, grass and city buildings made by other people, simplified and packed. Makers and licences are in `model-credits.txt`; keep their credit in the pause menu, and do not share the car on its own
 - `world.js`: the island: ground, every road, railway, trees, lamps
 - `town.js`: village, railway crossings, race track, stunt park, airport, harbour
 - `lake.js`: the lake village and the shallow crossing
 - `city.js`: city blocks, shops, traffic lights, wind turbines
-- `cars.js`: the eight cars with their numbers (speed, weight, grip, price), garage options, and the traffic models
+- `cars.js`: the nine cars with their numbers (speed, weight, grip, price), garage options, and the traffic models
 - `garage.js`: the workshop the garage menu shows
+- `people.js`: walking people from Microsoft Rocketbox (MIT, see `people-license.txt`)
 - `life.js`: traffic loops and people on foot
 - `load.jpg`: picture on the first loading screen, taken from the game itself
 - `pops.js`: exhaust crackles cut from "BMW M3 Competition with Fi Exhaust" by [FiExhaust](https://www.youtube.com/watch?v=kUIorGHpeVg) (via Wikimedia Commons, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), edited); keep the credit in the pause menu

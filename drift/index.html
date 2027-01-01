@@ -161,7 +161,7 @@ const loading = (p, s, slow) => { const i = document.querySelector('#lb i'); i.s
   <div class="row" id="gfx"><span>Quality</span></div>
   <div class="row" id="fps"><span>FPS limit</span></div>
   <div class="row" id="fpss"><span>Show FPS</span></div>
-  <p id="cr">Exhaust pops recorded by <a href="https://commons.wikimedia.org/wiki/Category:Sounds_of_automobiles" target="_blank" rel="noopener">FiExhaust</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, edited</p>
+  <p id="cr">Exhaust pops recorded by <a href="https://commons.wikimedia.org/wiki/Category:Sounds_of_automobiles" target="_blank" rel="noopener">FiExhaust</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, edited. People from <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, MIT License. 3D models, all changed: trees by <a href="https://sketchfab.com/3d-models/low-poly-tree-scene-free-89daa5e21f0d4f08a59dba0d566e88bd" target="_blank" rel="noopener">Nicholas-3D</a>, grass by <a href="https://sketchfab.com/3d-models/grass-6367d6fa23ca4db3baffd69eecbbfda5" target="_blank" rel="noopener">Asia Matusik</a>, city buildings by <a href="https://sketchfab.com/3d-models/ccity-building-set-1-a2d5c7bfcc2148fb8994864c43dfcc97" target="_blank" rel="noopener">Neberkenezer</a>, all <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; Vortex TC by <a href="https://sketchfab.com/D3DARTM" target="_blank" rel="noopener">D3DARTM</a></p>
 </section>
 <section class="card" id="offer" role="dialog" aria-labelledby="on" hidden>
   <div id="ot"></div><h2 id="on"></h2><p id="od"></p><dl id="or"></dl><div id="oa"></div>
@@ -173,6 +173,8 @@ const loading = (p, s, slow) => { const i = document.querySelector('#lb i'); i.s
 </section>
 
 <script src="lib/three.min.js"></script>
+<script src="photos.js"></script>
+<script src="models.js"></script>
 <script src="gfx.js"></script>
 <script>loading(.2, 'Loading the island')</script>
 <script src="world.js"></script>
@@ -181,6 +183,7 @@ const loading = (p, s, slow) => { const i = document.querySelector('#lb i'); i.s
 <script src="city.js"></script>
 <script src="cars.js"></script>
 <script>loading(.35, 'Loading the cars')</script>
+<script src="people.js"></script>
 <script src="life.js"></script>
 <script src="garage.js"></script>
 <script src="pops.js"></script>

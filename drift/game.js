@@ -2,13 +2,13 @@
 const $ = id => document.getElementById(id), { cl, lp, sm, lam } = World, PI = Math.PI, V3 = THREE.Vector3;
 const touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOD = { paint: 0, finish: 0, rim: 0, tint: 1, wing: 0, fog: 0, glow: 0, smoke: 0, up: [0, 0, 0, 0] };
-let save = { v: 2, best: 0, coins: 5000, stars: {}, rec: {}, got: [], sky: 6, gfx: 0, grade: 5, car: 'comet', own: ['comet', 'ember', 'baaz'], mod: {} };
+let save = { v: 2, best: 0, coins: 5000, stars: {}, rec: {}, got: [], sky: 6, gfx: 0, grade: 5, car: 'vortex', own: ['vortex', 'comet', 'ember', 'baaz'], mod: {} };
 try { const o = JSON.parse(localStorage.getItem('drift-island') || '{}'); save = o.v === 2 ? { ...save, ...o } : { ...save, best: o.best || 0, sky: o.sky || 0, gfx: o.gfx || 0 }; } catch {} // the first island had other places: keep only the best score
-if (!save.own.includes('ember')) { save.own.unshift('ember'); save.sky = 6; save.grade = 5; } if (!save.own.includes('comet')) { save.own.unshift('comet'); save.car = 'comet'; } // two cars are gifts, and the new light comes with them
+if (!save.own.includes('ember')) { save.own.unshift('ember'); save.sky = 6; save.grade = 5; } if (!save.own.includes('comet')) { save.own.unshift('comet'); save.car = 'comet'; } if (!save.own.includes('vortex')) { save.own.unshift('vortex'); save.car = 'vortex'; } // three cars are gifts, and the new light comes with them
 if (!Cars.LIST.some(c => c.id === save.car)) save.car = 'baaz';
 const store = () => { try { localStorage.setItem('drift-island', JSON.stringify(save)); } catch {} };
 // always the same object for a car: the garage buttons write into it
-const mod = id => save.mod[id]?.full ? save.mod[id] : save.mod[id] = { full: 1, ...MOD, paint: spec(id).col ?? (Cars.LIST.findIndex(c => c.id === id) - 2) * 2 % 12, ...save.mod[id] }, spec = id => Cars.LIST.find(c => c.id === id);
+const mod = id => save.mod[id]?.full ? save.mod[id] : save.mod[id] = { full: 1, ...MOD, paint: spec(id).col ?? (Cars.LIST.findIndex(c => c.id === id) - 3) * 2 % 12, wing: spec(id).wing || 0, ...save.mod[id] }, spec = id => Cars.LIST.find(c => c.id === id);
 let P = null; // how the present car drives, with its upgrades
 function tune() { const c = spec(save.car), u = mod(save.car).up; P = { ...c, acc: c.acc * (1 + .06 * u[0]), top: c.top * (1 + .022 * u[0]), grip: c.grip * (1 + .06 * u[1]), slide: c.slide * (1 + .03 * u[1]), brk: 1 + .09 * u[2], nos: c.nos * (1 + .14 * u[3]) }; }
 tune();
@@ -112,17 +112,20 @@ function readInput() { if (busy) return { s: 0, g: 0, b: 0, h: 0, n: 0 };
 function drive(dt, I) {
   const s = st, sa = Math.sin(s.a), ca = Math.cos(s.a), G = World.ground;
   let vf = s.vx * sa + s.vz * ca, vr = -s.vx * ca + s.vz * sa; const sp0 = Math.hypot(vf, vr);
-  { const back = Math.abs(I.s) < .05 || I.s * s.steer < -.01, r = s.drifting ? 4.2 : back ? 5 : 2.3 + 2.6 * Math.abs(s.steer); s.steer += cl(I.s - s.steer, -dt * r, dt * r); } // a tap turns gently, holding winds the wheel on
+  { const back = Math.abs(I.s) < .05 || I.s * s.steer < -.01, r = s.drifting ? 5.5 : back ? 5 : 2.3 + 2.6 * Math.abs(s.steer); s.steer += cl(I.s - s.steer, -dt * r, dt * r); } // a tap turns gently, holding winds the wheel on
   s.bp = I.b ? Math.min(1, (s.bp || 0) + dt * 3.2) : Math.max(0, (s.bp || 0) - dt * 7); // the pedal bites little by little
   s.gas = I.g; s.brk = I.b; s.hand = I.h; s.boost = false; const off = !s.road, loose = off ? (P.off ? .92 : .7) : 1;
   if (!s.air) {
+    // left then right on the gas throws the weight over and the tail steps out; so does holding full lock at speed. A short tap does neither
+    if (Math.abs(s.steer) > .8) { s.side = Math.sign(s.steer); s.sideT = 0; } else s.sideT = (s.sideT ?? 9) + dt; s.hold = Math.abs(s.steer) > .95 && I.g && !I.b && vf > 17 ? (s.hold || 0) + dt : 0;
+    const flick = I.g && !I.b && vf > 13 && !off && ((Math.abs(I.s) > .6 && s.sideT < .4 && I.s * s.side < 0 && I.s * s.steer > 0) || s.hold > .8);
     // the slide angle runs past 90 degrees, so the car can swing right round, travel backwards and swing out again
-    const raw = Math.atan2(vr, vf), start = vf > 8 ? I.h || Math.abs(raw) > .3 || (I.b && !I.g && s.lock > .22 && vf > 20) : vf < -6 && I.h && Math.abs(I.s) > .4;
+    const raw = Math.atan2(vr, vf), start = vf > 8 ? I.h || flick || Math.abs(raw) > .3 || (I.b && !I.g && s.lock > .22 && vf > 20) : vf < -6 && I.h && Math.abs(I.s) > .4;
     if (s.drifting) s.slip = raw + 2 * PI * Math.round((s.slip - raw) / (2 * PI)); else s.slip = sp0 > 3 && vf > 0 ? raw : 0;
-    if (!s.drifting && start) { s.drifting = true; s.flat = s.spin = 0; if (vf < 0) s.slip = Math.sign(-I.s) * Math.abs(raw); }
+    if (!s.drifting && start) { s.drifting = true; s.flat = s.spin = 0; if (vf < 0) s.slip = Math.sign(-I.s) * Math.abs(raw); s.aim = s.slip; s.aimV = I.h ? -I.s * 1.6 : 0; }
     const sl = Math.abs(s.slip);
     s.flat = s.drifting && !I.h && sl < .12 && Math.abs(s.steer) < .5 ? (s.flat || 0) + dt : 0; s.spin = cl((s.spin || 0) + dt * (s.drifting && I.b && !I.g && Math.abs(s.steer) > .85 ? 1 : -4), 0, 1.5); s.lock = I.b && Math.abs(s.steer) > .97 ? (s.lock || 0) + dt : 0;
-    if (s.drifting && (sp0 < 3.5 || s.flat > .22 || sl > 4.4)) { s.drifting = false; if (vf < 0) s.slip = 0; }
+    if (s.drifting && (sp0 < 3.5 || s.flat > .4 || sl > 4.4)) { s.drifting = false; if (vf < 0) s.slip = 0; }
     const top = P.top * (off ? (P.off ? 1 : .94) : 1); let acc = I.g * (vf < 0 ? (s.drifting ? 11 : 24) : P.acc * (off ? .9 : 1) * (s.drifting ? .62 : 1) * Math.max(0, 1 - vf / top) + 1.5 * (vf < top)); // grass keeps your speed; it is looser and bumpy instead
     if (I.n && s.nos > 0 && I.g) { s.boost = true; s.nos = Math.max(0, s.nos - dt * .3 / P.nos); acc += P.acc * Math.max(0, 1 - vf / (P.top * 1.38)); }
     if (I.b && !s.drifting) acc -= vf > .5 ? (23 * P.brk * (off ? .8 : 1)) * s.bp * lp(.45, 1, cl(vf / 6)) : 13 * Math.max(0, 1 + vf / 17);
@@ -132,10 +135,12 @@ function drive(dt, I) {
     vf += acc * dt;
     // in a slide the held direction asks for an angle, not a spin: the tail swings out to it, waits there, and comes back when you let go
     const on = Math.min(1, Math.abs(s.steer)), aim = s.drifting ? (on > .08 ? -Math.sign(s.steer) * on * lp((I.h ? .98 : I.g ? (I.b ? .98 : .82) : .58) * lp(1, P.turn, .5), 2.6, sm(.45, 1, s.spin)) : s.slip * .4) : 0; // full lock and the brake held: the tail comes all the way round
+    // the car has weight: the angle glides to where you ask. Press the other way and the front wheels go first, the slide carries on, then the tail swings through to the other side
+    if (s.drifting) { const k = I.b && s.spin > .3 ? 6 : I.h ? 5 : 3.7; s.aimV += (k * k * (aim - s.aim) - 2 * k * s.aimV) * dt; s.aim += s.aimV * dt; }
     const goal = (s.drifting ? lp((I.h ? 1 : I.g ? 1.35 : 1.8) * lp(.8, 1.15, on), .7, sm(.45, 1, s.spin)) * P.slide : P.grip) * loose * (s.road ? 1 - .16 * Gfx.U.uWet.value : 1); s.grip = (s.grip ?? goal) + (goal - (s.grip ?? goal)) * (1 - Math.exp(-dt * (goal < s.grip ? 14 : 4.5))); const grip = s.grip, before = Math.hypot(vf, vr); vr *= Math.exp(-grip * dt);
     const after = Math.hypot(vf, vr); if (s.drifting && after > .1) { const k = lp(1, before / after, .97) * (I.b ? Math.max(0, 1 - (I.g ? 4.5 : lp(9.5, 6.5, cl(s.spin))) * s.bp * dt / after) : 1); vf *= k; vr *= k; } // brakes slow a sliding car along its path, not along its nose
     const f = cl(sp0 / 7) * (vf < -.5 ? -1 : 1), max = Math.min(1.7, 21 / Math.max(sp0, 1));
-    const want = s.drifting ? cl(grip * Math.sin(s.slip) * Math.cos(s.slip) + (aim - s.slip) * 3.6, -3.3, 3.3) * cl(sp0 / 5) : -s.steer * (.45 + .55 * Math.abs(s.steer)) * f * max * P.turn;
+    const want = s.drifting ? cl(grip * Math.sin(s.slip) * Math.cos(s.slip) + (s.aim - s.slip) * 5.5 + s.aimV, -3.3, 3.3) * cl(sp0 / 5) : -s.steer * (.45 + .55 * Math.abs(s.steer)) * f * max * P.turn;
     s.w += (want - s.w) * (1 - Math.exp(-dt * (s.drifting ? 6.5 : 9) * lp(P.turn, 1, .4)));
   } else { s.w *= Math.exp(-dt * .6); }
   s.a += s.w * dt;
@@ -555,7 +560,7 @@ function pose(dt) {
   // road surfaces lie a hand above the bare ground, pavements do not
   ride += ((gar.on ? 0 : World.skin(st.x, st.z)) - ride) * (1 - Math.exp(-dt * 12)); look.g.position.set(st.x, st.y + ride, st.z); look.g.rotation.set(st.pitch, st.a, st.roll);
   blob.material.opacity = .8 * Math.exp(-Math.max(0, st.air) * 6) * (gar.on ? .8 : 1); blob.position.set(st.x, st.y + ride + .025, st.z); blob.rotation.set(st.pitch, st.a, st.roll); look.body.position.y = look.lift + sus.y; look.body.rotation.set(sus.p, 0, sus.r);
-  const vf = st.vx * sa + st.vz * c, turn = -st.steer * (st.drifting ? .66 : lp(.55, .3, sm(6, 40, st.spd))), ws = st.drifting && st.gas ? Math.max(st.spd * 1.5, 12) : gar.dir === 1 ? 14 : Math.abs(vf); look.blurM.opacity = .82 * sm(9, 24, ws); // the front wheels point where you steer, in a drift too
+  const vf = st.vx * sa + st.vz * c, turn = st.drifting ? -st.steer * .82 - (1 - Math.abs(st.steer)) * cl(st.slip, -.72, .72) : -st.steer * lp(.6, .34, sm(6, 40, st.spd)), ws = st.drifting && st.gas ? Math.max(st.spd * 1.5, 12) : gar.dir === 1 ? 14 : Math.abs(vf); look.blurM.opacity = .82 * sm(9, 24, ws); // the front wheels point where you steer, at big lock in a drift; hands off, they follow the road like a real drift car
   look.wheels.forEach((w, i) => { w.position.y = look.RW + sus.w[i]; w.getObjectByName('spin').rotation.x += (i > 1 && ((st.drifting && st.gas) || gar.dir === 1) ? Math.max(st.spd * 1.5, 12) : st.hand && i > 1 ? 0 : vf) / look.RW * dt; if (i < 2) w.rotation.y += (turn - w.rotation.y) * (1 - Math.exp(-dt * 16)); }); look.tail.emissiveIntensity = st.brk || st.hand ? 9 : isNight() ? 2.4 : 1.4;
   lamp.position.set(st.x + sa * 2.4, st.y + 2.1, st.z + c * 2.4); lamp.target.position.set(st.x + sa * 20, st.y - .4 - 20 * Math.tan(st.pitch), st.z + c * 20); // set a little high, so that the road far ahead is lit as well as the road by the bumper
 }

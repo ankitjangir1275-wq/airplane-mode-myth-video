@@ -99,7 +99,7 @@ const KINDS = [
 
 function build(X) {
   const W = World, { cl, lp, grid, addSolid, nearRoad, TOWN, rimR, rail, crossings } = W, { scene, inst, solidG, lamps, night } = X, R = W.rn2;
-  const map = sheet(W), wm = W.lam({ ...map, deep: .05, vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0 }, 'wall'); night.push(v => wm.emissiveIntensity = v * 1.5);
+  const map = sheet(W), wm = W.lam({ ...map, deep: .05, photo: { k: 'plaster', at: 'gq', s: .3, n: .55, c: .5 }, vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0 }, 'wall'); night.push(v => wm.emissiveIntensity = v * 1.5);
   X.wallMat = wm; const sakura = X.sakura = [], citrus = X.citrus = [], put = KINDS.map(() => []), boxes = [];
   // a plot is free if nothing else stands on it, no road runs through it and the ground is level enough
   const fits = (x, z, a, w, d) => { const c = Math.cos(a), s = Math.sin(a), P = (u, v) => [x + u * c + v * s, z - u * s + v * c]; let lo = 1e9, hi = -1e9; for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const [px, pz] = P(u * w / 2, v * d / 2), n = nearRoad(px, pz); if (n && n.d < n.p.w + 1.75) return null; if (W.onRail(px, pz, 7)) return null; const h = grid(px, pz); if (v > 0) hi = Math.max(hi, h); lo = Math.min(lo, h); }
