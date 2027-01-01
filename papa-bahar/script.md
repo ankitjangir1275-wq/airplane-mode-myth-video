@@ -1,6 +1,6 @@
 # Papa bahar hain: the voice at the door
 
-Status: script only, waiting for the go-ahead. Goal: **comments and shares**. Length: about 38 s, replay loop. Cast: Papa, Mummy, Chintu, Pinky, a masked man (silent), 112 operator (existing clip), narrator (Abhinav). Set: the family's hall at night, main door, store-room door of the same wood and latch.
+Status: approved; voices, picture and sound made. Goal: **comments and shares**. Length: about 38 s, replay loop. Cast: Papa, Mummy, Chintu, Pinky, a masked man (silent), 112 operator (existing clip), narrator (Abhinav). Set: the family's hall at night, main door, store-room door of the same wood and latch.
 
 - **Problem:** at home we open the door because we know the voice.
 - **Insight:** a voice can be copied from a short recording, so a voice alone proves nothing.

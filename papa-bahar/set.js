@@ -1,0 +1,73 @@
+//SET ---- the hall at night
+const sc=new THREE.Scene(),iw=sc;const hem=new THREE.HemisphereLight('#6f80c8','#3a2a20',1);hem.layers.enableAll();sc.add(hem);
+const key=light(sc,'#ffc56e',2,[-4,6,5],1,7),rimB=light(sc,'#5f8dff',1,[4,5,-4]);key.shadow.camera.far=40;cam.far=90;
+const SC={PAPA:1,MUMMY:.95,CHINTU:.74,PINKY:.67,R1:1.04},P={};for(let n in SC){let q=P[n]=person(CAST[n]);q.sc=SC[n];q.root.scale.setScalar(q.sc);q.root.rotation.order='YXZ';sc.add(q.root)}
+const glow=(c,k=1)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)});
+const point=(to,c,i,p,d=9,dc=1.5)=>{let l=new THREE.PointLight(c,i,d,dc);l.position.set(...p);l.layers.enableAll();to.add(l);return l};
+const soft=tex(128,128,x=>{let g=x.createRadialGradient(64,64,2,64,64,63);g.addColorStop(0,'rgba(255,255,255,.8)');g.addColorStop(.5,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128)});
+const spr=(to,c,o,add)=>{let s=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,color:c,transparent:true,depthWrite:false,opacity:o,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));to.add(s);return s};
+const box=(to,m,w,h,d,p,r=.03,rot)=>mesh(rbox(w,h,d,r),m,to,p,rot),see=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+// The hall. The front wall and its door stand at z=-2.2; indoors is +z, the porch and the street are -z.
+// room('main'|'store'|'back') swaps everything around the same door, so the last shot can end on the first frame.
+const DZ=-2.2,front=group(sc),main=group(sc),store=group(sc),back=group(sc),ext=group(sc);
+const plank=tex(512,1024,x=>{x.fillStyle='#8a4d26';x.fillRect(0,0,512,1024);for(let i=0;i<190;i++){x.strokeStyle=i%3?'rgba(60,26,10,.30)':'rgba(190,120,70,.25)';x.lineWidth=1+3*rnd(i);let X=rnd(i+9)*512,w=10+20*rnd(i+4);x.beginPath();x.moveTo(X,0);x.bezierCurveTo(X+w,330,X-w,660,X+w*.5,1024);x.stroke()}});
+const wallM=phys('#5f7c78'),dadoM=phys('#3c5450'),woodD=phys('#5e3016'),doorM=phys('#fff',{map:plank}),doorP=phys('#a5602f'),brass=phys('#d9a441'),extW=phys('#b08a5a');
+for(let[x0,x1,y0,y1]of[[-6,-.98,0,7],[.98,2.2,0,7],[2.2,3.8,0,2.3],[2.2,3.8,4.2,7],[3.8,6,0,7],[-.98,.98,4.36,7]]){box(front,wallM,x1-x0,y1-y0,.12,[(x0+x1)/2,(y0+y1)/2,DZ-.06],.004);box(front,extW,x1-x0,y1-y0,.12,[(x0+x1)/2,(y0+y1)/2,DZ-.18],.004)}
+for(let[x0,x1]of[[-6,-1.1],[1.1,6]])box(front,dadoM,x1-x0,.5,.05,[(x0+x1)/2,.25,DZ+.02],.01);
+for(let[w,h,x,y]of[[.2,4.45,-.99,2.2],[.2,4.45,.99,2.2],[2.18,.22,0,4.40]])box(front,woodD,w,h,.44,[x,y,DZ-.10]);
+const floorT=tex(512,512,x=>{x.fillStyle='#33201a';x.fillRect(0,0,512,512);for(let i=0;i<2;i++)for(let j=0;j<2;j++){x.fillStyle=(i+j)%2?'#7a4f3a':'#8a5c42';x.fillRect(i*256+3,j*256+3,250,250)}},[9,9]);mesh(new THREE.PlaneGeometry(20,20),phys('#fff',{map:floorT}),sc,[0,0,7.75],[-PI/2,0,0]);
+// ---- the door: bend(b) pushes its middle inwards, dr.rotation.y opens it a crack
+const dr=group(sc,[-.88,0,DZ-.06]),soft3=[];const bendy=(g,m,p)=>{let q=mesh(g,m,dr,p);q.userData.p0=g.attributes.position.array.slice();soft3.push(q);return q};
+bendy(new THREE.BoxGeometry(1.76,4.24,.10,22,44,1),doorM,[.88,2.14,0]);
+for(let s of[1,-1])for(let[y,h]of[[.95,1.15],[2.42,1.0],[3.55,.75]])bendy(new THREE.BoxGeometry(1.24,h,.05,16,14,1),doorP,[.88,y,s*.06]);
+const bulge=(x,y)=>Math.exp(-((x-1.0)**2)/.55-((y-2.2)**2)/1.9)*sst(x,0,.5)*(1-.45*sst(x,1.3,1.76));
+// fittings ride on the bent door
+const fit=[],onD=(x,y,z=.09)=>{let g=group(dr,[x,y,z]);fit.push([g,x,y,z]);return g};
+const kn=onD(1.50,1.58);box(kn,brass,.36,.15,.03,[-.02,0,0],.01);for(let x of[-.13,.10])box(kn,brass,.05,.17,.10,[x,0,.03],.01);const rod=group(kn);mesh(cyl(.030,.030,.52,16),steel,rod,[.05,0,.05],[0,0,PI/2]);mesh(cyl(.026,.030,.17,16),steel,rod,[-.01,-.07,.09],[.5,0,0]);mesh(ball(.042),steel,rod,[-.01,-.145,.13]);
+const k2=onD(1.50,3.15);box(k2,brass,.36,.16,.03,[-.02,0,0],.01);for(let x of[-.13,.10])box(k2,brass,.05,.18,.10,[x,0,.03],.01);const rod2=group(k2);mesh(cyl(.034,.034,.52,16),steel,rod2,[.05,0,.05],[0,0,PI/2]);mesh(ball(.05),steel,rod2,[-.01,-.10,.12]);
+for(let y of[1.58,3.15])box(front,brass,.16,.20,.12,[.97,y,DZ+.13],.01);
+const hnd=onD(1.50,2.06,.10);mesh(cyl(.085,.085,.03,24),brass,hnd,[0,0,0],[PI/2,0,0]);const lev=group(hnd);mesh(cyl(.03,.03,.10,12),brass,lev,[0,0,.05],[PI/2,0,0]);box(lev,brass,.36,.06,.05,[-.14,0,.10],.02);
+const hndO=onD(1.50,2.06,-.10),levO=group(hndO);box(levO,brass,.36,.06,.05,[-.14,0,-.10],.02);mesh(cyl(.085,.085,.03,24),brass,hndO,[0,0,0],[PI/2,0,0]);
+const eyeH=onD(.88,3.02,.10);mesh(new THREE.TorusGeometry(.055,.018,10,26),brass,eyeH);mesh(new THREE.CircleGeometry(.05,24),glow('#cfe4ff',1.5),eyeH,[0,0,.004]);
+function bend(b){for(let q of soft3){let a=q.geometry.attributes.position,p0=q.userData.p0;for(let i=0;i<a.count;i++)a.setZ(i,p0[i*3+2]+b*bulge(p0[i*3]+q.position.x,p0[i*3+1]+q.position.y));a.needsUpdate=true;q.geometry.computeVertexNormals()}for(let[g,x,y,z]of fit)g.position.z=z+b*bulge(x,y)}
+const gapL=box(front,glow('#9fc0ff',1.3),1.72,.05,.02,[0,.012,DZ-.05],.004),gapR=box(front,glow('#9fc0ff',1.1),.03,4.2,.02,[.885,2.1,DZ-.16],.004);
+// ---- main: window with curtains, lamp, photo, sofa, marigold garland over the door
+const winG=mesh(new THREE.PlaneGeometry(1.6,1.9),glow('#33559c',1.0),main,[3,3.25,DZ-.02]);for(let q of[-1,1]){let g=mesh(new THREE.PlaneGeometry(.92,2.5,40,1),phys('#b5533c',{side:2}),main,[3+q*.5,3.1,DZ+.16]),p=g.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.05*S(p.getX(i)*34));g.geometry.computeVertexNormals()}mesh(cyl(.03,.03,2.4),brass,main,[3,4.42,DZ+.16],[0,0,PI/2]);
+box(main,phys('#4a675f'),.16,7,11,[5.3,3.5,3.2],.01);box(main,phys('#4a675f'),.16,7,11,[-5.3,3.5,3.2],.01);
+{let g=group(main,[-2.5,3.3,DZ+.05]);box(g,woodD,1.3,1.0,.06);mesh(new THREE.PlaneGeometry(1.1,.8),phys('#e9cf9a'),g,[0,0,.035]);[['#2f6fd0',-.3,.30],['#d4335f',-.06,.27],['#ffc21f',.17,.2],['#6b4fd8',.36,.17]].forEach(([c,x,h])=>{mesh(ball(.085),phys('#b8743f'),g,[x,-.30+h,.04],[0,0,0],[1,1.1,.2]);box(g,phys(c),.2,h,.02,[x,-.38+h*.2,.04],.01)})}
+for(let i=0;i<23;i++){let u=i/22*2-1;mesh(ball(.072,14,10),phys(i%2?'#ff9a1f':'#ffc93a'),main,[u*1.15,4.60-.20*(1-u*u)*Math.abs(S(u*PI*2.5))-.02,DZ+.18])}
+box(main,phys('#57736d'),10.6,7,.16,[0,3.5,8.6],.01);box(main,phys('#2a1710'),2.0,4.4,.1,[-1.6,2.2,8.5],.01);box(main,woodD,2.3,.2,.2,[-1.6,4.5,8.45],.01);for(let q of[-1,1])box(main,woodD,.2,4.5,.2,[-1.6+q*1.05,2.2,8.45],.01);box(main,woodD,1.9,2.6,.6,[2.4,1.3,8.1]);['#c8402f','#d99a2b','#3f8f5a','#3b72c4'].forEach((c,i)=>box(main,phys(c),.24,.5,.3,[1.8+i*.3,2.86,8.05],.02));const lampG=group(main,[-3.9,0,-1.3]);mesh(cyl(.04,.04,3.0),brass,lampG,[0,1.5,0]);mesh(cyl(.3,.3,.06),brass,lampG,[0,.03,0]);mesh(cyl(.26,.44,.55,36),glow('#ffdc96',1.5),lampG,[0,3.1,0]);const lampL=point(sc,'#ffb65a',9,[-3.5,3.1,-.7],10,1.3);
+mesh(new THREE.PlaneGeometry(3.4,2.3),phys('#8c2f35'),main,[0,.008,.4],[-PI/2,0,0]);mesh(new THREE.PlaneGeometry(3.0,1.9),phys('#c9883e'),main,[0,.014,.4],[-PI/2,0,0]);mesh(new THREE.PlaneGeometry(2.7,1.6),phys('#7a2a34'),main,[0,.020,.4],[-PI/2,0,0]);
+const sofa=group(main);{let a=phys('#2f6a72'),b=phys('#3c838a');box(sofa,a,3.0,.55,1.1,[0,.50,0],.12);box(sofa,a,3.0,1.15,.34,[0,1.15,-.45],.14);for(let q of[-1,1]){box(sofa,a,.36,.95,1.15,[q*1.5,.75,0],.15);box(sofa,b,1.28,.24,.85,[q*.67,.86,.10],.10)}for(let q of[-1.3,1.3])for(let z of[-.4,.4])mesh(cyl(.05,.04,.24),woodD,sofa,[q,.12,z]);box(sofa,phys('#e0a12e'),.6,.55,.2,[-1.0,1.2,-.12],.1,[-.25,0,.2])}
+const stool=group(main);box(stool,woodD,.72,.08,.6,[0,.66,0],.03);for(let x of[-.28,.28])for(let z of[-.22,.22])mesh(cyl(.035,.045,.66),woodD,stool,[x,.33,z]);
+// ---- store: a narrow dark passage that ends at the same kind of door
+for(let q of[-1,1])box(store,phys('#4f6a66'),.14,7,11,[q*2.0,3.5,3.3],.01);box(store,phys('#2f403e'),4.2,.1,11,[0,5.2,3.3],.01);
+[[-1.55,.38,.2,.8,.75,.7,'#8a6238'],[-1.5,1.05,.25,.66,.55,.6,'#9a7044'],[-1.5,.3,1.5,.7,.6,.7,'#77522e'],[1.6,.4,2.4,.66,.8,.8,'#8a6238']].forEach(([x,y,z,w,h,d,c])=>{box(store,phys(c),w,h,d,[x,y,z],.02);box(store,phys('#c9a15e'),.12,h+.01,d+.01,[x,y,z],.005)});mesh(cyl(.02,.02,.7),iron,store,[0,4.85,2.5]);mesh(ball(.13),phys('#8d8f86'),store,[0,4.45,2.5]);
+{let b=group(store,[1.72,0,.9]);mesh(cyl(.03,.03,2.9),phys('#c9a15e'),b,[0,1.5,0],[0,0,-.10]);mesh(cyl(.06,.2,.5),phys('#b8863a'),b,[-.14,.25,0])}
+store.traverse(o=>{o.castShadow=false});
+// ---- back: the other outer door, green paint, kitchen side
+for(let q of[-1,1])box(back,phys('#8d7a52'),.14,7,11,[q*2.8,3.5,3.3],.01);box(back,woodD,.5,.08,2.4,[-2.5,2.5,-.6]);['#c8402f','#d99a2b','#3f8f5a','#e9dfc4'].forEach((c,i)=>mesh(cyl(.13,.11,.32),phys(c),back,[-2.5,2.72,-1.5+i*.5]));{let b=group(back,[1.9,0,-1.3]);mesh(cyl(.42,.32,.62),phys('#3b72c4'),b,[0,.31,0]);mesh(new THREE.TorusGeometry(.42,.03,10,36),phys('#5a90e0'),b,[0,.62,0],[PI/2,0,0])}const backL=point(back,'#ffc060',7,[1.4,4.4,.6],9,1.3);
+// ---- porch and street
+{let gT=tex(512,512,x=>{x.fillStyle='#4b4a52';x.fillRect(0,0,512,512);for(let i=0;i<600;i++){x.fillStyle=i%2?'#42414a':'#57565e';x.fillRect(rnd(i)*512,rnd(i+600)*512,5+rnd(i+3)*16,3+rnd(i+4)*6)}},[7,7]);mesh(new THREE.PlaneGeometry(44,40),phys('#fff',{map:gT}),ext,[0,-.02,-22.3],[-PI/2,0,0]);box(ext,phys('#8c6a4a'),4.2,.10,2.2,[0,-.03,-3.45]);box(ext,phys('#6d2f2a'),1.5,.05,.8,[0,.045,-3.0],.02);
+ for(let q of[-1,1]){mesh(cyl(.16,.18,5),phys('#c9a878'),ext,[q*2.4,2.5,-4.4]);let pot=group(ext,[q*1.75,0,-2.9]);mesh(cyl(.30,.21,.5),phys('#a5502c'),pot,[0,.26,0]);for(let i=0;i<20;i++)mesh(ball(.12,12,8),phys(i%2?'#35683a':'#28552f'),pot,[(rnd(i+q)-.5)*.6,.65+rnd(i+4)*.9,(rnd(i+8)-.5)*.5],[0,0,0],[1,.6,1])}box(ext,phys('#7a5436'),6,.16,2.4,[0,5.1,-3.4]);
+ let gate=phys('#23283a');for(let i=-14;i<=14;i++)if(Math.abs(i)>3)mesh(cyl(.035,.035,2.2,8),gate,ext,[i*.42,1.1,-9]);for(let q of[-1,1]){box(ext,gate,4.9,.08,.06,[q*3.9,2.0,-9]);box(ext,gate,4.9,.08,.06,[q*3.9,.4,-9]);box(ext,phys('#7d6a58'),.5,2.7,.5,[q*1.5,1.35,-9])}
+ for(let[x,w,h,c]of[[-7,5,6.5,'#3a4468'],[-1.5,4.5,5,'#333c5e'],[4.5,5,7.2,'#3c466c'],[10,5,5.6,'#333c5e']]){box(ext,phys(c),w,h,3,[x,h/2,-19]);for(let i=0;i<4;i++)mesh(new THREE.PlaneGeometry(.7,.9),glow(rnd(i+x)>.5?'#ffca6a':'#22305a',rnd(i+x)>.5?1.3:1),ext,[x-w/2+.9+(i%2)*w*.45,1.8+(i>>1)*2.2,-17.45])}
+ mesh(cyl(.07,.1,6.4),iron,ext,[3.1,3.2,-12]);box(ext,iron,1.2,.08,.1,[2.6,6.3,-12]);mesh(ball(.2),glow('#ffe2a0',2.4),ext,[2.1,6.2,-12]);let h=spr(ext,'#ffc870',.5,1);h.position.set(2.1,6.2,-11.8);h.scale.setScalar(4);
+ let sky=tex(256,1024,x=>{let g=x.createLinearGradient(0,0,0,1024);g.addColorStop(0,'#050920');g.addColorStop(1,'#25418a');x.fillStyle=g;x.fillRect(0,0,256,1024);x.fillStyle='#fff3cf';for(let i=0;i<120;i++){x.globalAlpha=.3+.7*rnd(i+8);x.beginPath();x.arc(rnd(i)*256,rnd(i+300)*800,.5+1.1*rnd(i+3),0,7);x.fill()}});mesh(new THREE.PlaneGeometry(70,40),new THREE.MeshBasicMaterial({map:sky}),ext,[0,16,-34]);mesh(new THREE.CircleGeometry(1.5,48),glow('#fff0c0',1.5),ext,[-4.5,13,-33])}
+const porL=point(ext,'#ffc070',8,[0,4.7,-3.8],8,1.2),polR=point(sc,'#ff2a20',0,[-3,3,-6.5],16,1),polB=point(sc,'#2a5cff',0,[3,3,-6.5],16,1);
+const fillL=point(sc,'#ffdcae',0,[1.7,2.2,-1.2],6,1.2);
+// ---- phone. Its picture is a live render of Papa (or Mummy), standing far away in front of a plain backdrop
+const phone=group(sc),RTp=new THREE.WebGLRenderTarget(420,760,{type:THREE.HalfFloatType,samples:4}),pcam=new THREE.PerspectiveCamera(24,420/760,.1,40),PX=60;box(phone,phys('#15151f'),.40,.76,.05,[0,0,0],.045);const phS=mesh(new THREE.PlaneGeometry(.36,.70),new THREE.MeshBasicMaterial({map:RTp.texture,color:new THREE.Color(1.25,1.25,1.25)}),phone,[0,0,.028]);
+const mk0=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')},ui=mk0(420,760),uiT=new THREE.CanvasTexture(ui.canvas);uiT.colorSpace=THREE.SRGBColorSpace;const phU=mesh(new THREE.PlaneGeometry(.36,.70),new THREE.MeshBasicMaterial({map:uiT,transparent:true}),phone,[0,0,.031]);box(phone,phys('#0c0c12'),.11,.16,.03,[-.1,.26,-.03],.02);
+mesh(new THREE.PlaneGeometry(6,8),glow('#c98a3c',.55),sc,[PX,3,-1.6]);const liveL=point(sc,'#ffdcae',16,[PX-1.3,4.2,3.0],9,1.2);
+const liveM=[];function screen(who,t){let x=ui;x.clearRect(0,0,420,760);x.textAlign='center';x.textBaseline='middle';
+ if(who=='112'){x.fillStyle='#10321f';x.fillRect(0,0,420,760);x.fillStyle='#fff';x.font='900 170px N';x.fillText('112',210,250);x.font='900 44px N';x.fillText('EMERGENCY',210,370);x.fillStyle='#2fc77d';x.beginPath();x.arc(210,560,78+8*S(t*9),0,7);x.fill();x.fillStyle='#fff';x.font='900 80px N';x.fillText('✆',210,566)}
+ else{x.fillStyle='rgba(8,8,16,.72)';x.fillRect(0,560,420,200);x.fillStyle='#ff4a3c';x.beginPath();x.moveTo(34,590);x.lineTo(34,634);x.lineTo(70,612);x.fill();x.fillStyle='#fff';x.font='900 40px N';x.textAlign='left';x.fillText(who=='PAPA'?'PAPA':'MUMMY',88,614);for(let i=0;i<34;i++){let h=8+74*Math.abs(S(i*1.7+t*9)*S(i*.53+t*5))*(.25+.75*Math.min(1,sp(who+'X',t)+sp('ABHINAV',t)));x.fillStyle=i/34<(t*.3)%1?'#ff4a3c':'#ffd060';x.fillRect(18+i*11.5,695-h/2,7,h)}}
+ uiT.needsUpdate=true;phS.visible=who!='112'}
+// live picture: call after the person is placed at PX
+function live(n,t,f){let q=P[n];q.root.visible=true;act(n,PX,0,0,{});q.face(f,t);let y=-q.o.fy*q.sc;pcam.position.set(PX+.1,y-.05,3.6);pcam.lookAt(PX,y-.16,0);pcam.layers.enableAll();LIVE=1}let LIVE=0;
+// ---- the sound made visible: glowing ribbons that leave the phone
+const rib=[0,1,2].map(i=>{let m=mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:new THREE.Color(['#ff3b2a','#ff8a3a','#ff2a55'][i]).multiplyScalar(2)}),sc);m.castShadow=m.receiveShadow=false;m.frustumCulled=false;m.userData.ink=false;return m}),ribL=point(sc,'#ff3a20',0,[0,0,0],6,1.3);
+function ribbon(pts,a,b,t,amp=.10,th=.014){let c=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p))),n=90;rib.forEach((m,i)=>{m.visible=b-a>.01;if(!m.visible)return;let P0=[];for(let j=0;j<=n;j++){let u=lp(a,b,j/n),p=c.getPointAt(cl(u)),e=S(PI*j/n)**.6*amp*(.5+.5*Math.abs(S(j*.21+t*3+i)));P0.push(V3(p.x+.35*e*S(j*.9-t*16+i*2),p.y+e*S(j*(.62+.13*i)-t*(18+3*i)+i*2.1),p.z))}m.geometry.dispose();m.geometry=tube(P0,u=>th*(1-.5*i/2)*(.25+.75*S(PI*cl(u,.02,.98))),{n:200,m:7})})}
+const dust=[...Array(26)].map((_,i)=>spr(sc,i%2?'#d8c39a':'#a58d66',.3));
+function puff(t,t0,k=1){dust.forEach((s,i)=>{let u=(t-t0)/.7;s.visible=s.visible||u>0&&u<1;if(u<=0||u>=1)return;let side=rnd(i)>.5?.9:-.9;s.position.set(side*(1+.1*rnd(i+2)),4.1*rnd(i+5)-u*.35,DZ+.1+u*(.3+.7*rnd(i+7)));s.scale.setScalar((.12+.5*u)*k);s.material.opacity=.38*(1-u)})}
