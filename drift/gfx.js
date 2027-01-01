@@ -37,7 +37,9 @@ const FOG = `#ifdef USE_FOG
 {vec3 fv=vWP-cameraPosition;float fl=length(fv),fh=max(.5,(vWP.y+cameraPosition.y)*.5);float ff=1.-exp(-fogDensity*fogDensity*fl*fl-uHaze*fl*exp(-fh*.035));vec3 fs=uSunCol/max(.001,max(uSunCol.r,max(uSunCol.g,uSunCol.b)));float fg=pow(max(dot(fv/max(fl,.01),uSunDir),0.),7.);gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+fs*fg*.5*min(1.,length(uSunCol)*.3),ff);}
 #endif`;
 const GRIME = 'vec2 gq=vec2(vWP.x+vWP.z*.83,vWP.y);float g1=texture2D(uNoise,gq*.07).r,g2=texture2D(uNoise,gq*.55).a;';
-const CUBE = k => `if(uCubeOn>.5){vec3 wn=inverseTransformDirection(normal,viewMatrix),vd=normalize(vWP-cameraPosition),rr=reflect(vd,wn);float fr=${k};outgoingLight+=min(textureCube(uCube,rr,roughness*2.5).rgb,vec3(3.5))*fr;}`;
+// on a sharp little edge a bright reflection would flicker as single dots, so it is held back there
+const EDGE = 'outgoingLight=min(outgoingLight,vec3(mix(4.,.9,smoothstep(.12,.6,length(fwidth(normal))))));';
+const CUBE = k => `if(uCubeOn>.5){vec3 wn=inverseTransformDirection(normal,viewMatrix),vd=normalize(vWP-cameraPosition),rr=reflect(vd,wn);float fr=(${k})*(1.-.8*smoothstep(.12,.6,length(fwidth(normal))));outgoingLight+=min(textureCube(uCube,rr,roughness*2.5).rgb,vec3(3.5))*fr;}`;
 // the sea: four Gerstner waves that die away over shallow ground, colour and clearness by depth, foam at the shore, light at night
 const GER = 'vec3 ger(vec2 p,float t,float k,out vec3 n){vec3 o=vec3(0.);n=vec3(0.,1.,0.);for(int i=0;i<4;i++){float f=float(i),L=f<.5?58.:f<1.5?37.:f<2.5?21.:12.,A=(f<.5?.4:f<1.5?.27:f<2.5?.16:.09)*k,w=6.2832/L,a=f*1.13+.5;vec2 d=vec2(cos(a),sin(a));float h=w*dot(d,p)-sqrt(9.8*w)*t,c=cos(h),s=sin(h);o+=vec3(d.x*A*.75*c,A*s,d.y*A*.75*c);n-=vec3(d.x*w*A*c,.75*w*A*s*.5,d.y*w*A*c);}n=normalize(n);return o;}\n';
 const KIND = {
@@ -45,7 +47,7 @@ const KIND = {
   // painted or galvanised steel: rust where the noise is high
   metal: { col: GRIME + 'float ru=smoothstep(.78,.9,g2*.6+g1*.45);diffuseColor.rgb=mix(diffuseColor.rgb*(.8+.4*g2),vec3(.16,.065,.03),ru*.85);', rough: 'roughnessFactor=mix(roughnessFactor*(.7+.6*g2),.95,ru);', metal: 'metalnessFactor*=1.-ru;' },
   // smooth lacquer with a clear mirror of the street
-  paint: { mask: 1, col: 'diffuseColor.rgb*=mix(.5,1.,smoothstep(.15,.7,vOP.y));', out: CUBE('(.13+.76*pow(1.-clamp(abs(dot(-vd,wn)),.04,1.),3.2))*(1.-.6*roughness)+.5*metalness*(1.-roughness)*dot(diffuseColor.rgb,vec3(.33))') + 'outgoingLight=min(outgoingLight,vec3(4.));' },
+  paint: { mask: 1, col: 'diffuseColor.rgb*=mix(.5,1.,smoothstep(.15,.7,vOP.y));', out: CUBE('(.13+.76*pow(1.-clamp(abs(dot(-vd,wn)),.04,1.),3.2))*(1.-.6*roughness)+.5*metalness*(1.-roughness)*dot(diffuseColor.rgb,vec3(.33))') + EDGE },
   // light units: small bright cells behind the red lens
   tail: { mask: 1, out: 'vec2 lc=vOP.xy*30.;float lf=smoothstep(.55,.2,max(fwidth(lc.x),fwidth(lc.y))),le=smoothstep(.62,.12,length(fract(lc)-.5));outgoingLight*=mix(.75,.28+1.15*le,lf);' },
   ground: { dull: 1, rough: 'roughnessFactor=clamp(roughnessFactor*(.78+.4*n3.r)*mix(1.,1.12-.3*sd.b,sf)-uWet*.3*n2.r,.2,1.);', col: 'float ud=smoothstep(.02,-.25,vWP.y);if(ud>0.)rfw=(texture2D(uNoise,vWP.xz*.07+uTime*.03).gb-.5)*ud*.5*min(3.,.4-vWP.y);' + SHADE + 'float sf=exp(-length(vViewPosition)*.035);vec3 ev=normalize(cameraPosition-vWP);vec2 sp=vWP.xz*.38;if(uPom>.5&&sf>.5)sp=vWP.xz*.38-ev.xz/max(ev.y,.3)*(1.-texture2D(uSoil,sp).b)*.028*sf;vec4 sd=texture2D(uSoil,sp);sd.a=mix(.35,1.35,sd.b);' + 'vec4 n1=NT(.017),n2=NT(.11),n3=NT(.63);vec4 n4=NT(2.3);float dr=smoothstep(.56,.8,n1.r*.6+n2.a*.45);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.35,1.02,.78),dr*.75);diffuseColor.rgb*=(.6+.8*n1.a)*(.68+.64*n2.r)*(.66+.68*n3.r)*(.72+.56*mix(.5,n4.a,exp(-length(vViewPosition)*.05)))*(1.-.38*uWet)*mix(vec3(.24,.25,.23),vec3(1.),smoothstep(-.25,.3,vWP.y+(n2.r-.5)*.3))*mix(1.,(.1+.9*sd.a)*(.5+1.15*sd.b),sf);float pb=smoothstep(.5,.62,sd.b)*sf;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33)))*vec3(1.05,1.,.92),pb*.7);', out: 'if(ud>0.&&vWP.y>-6.){vec2 cq=vWP.xz*.21;float c1=texture2D(uNoise,cq+vec2(uTime*.021,uTime*.013)).r,c2=texture2D(uNoise,cq*1.27-vec2(uTime*.017,uTime*.024)).a;float ca=pow(1.-min(1.,abs(c1-c2)*4.5),6.);outgoingLight+=diffuseColor.rgb*uSunCol*ca*1.5*ud*exp(vWP.y*.45)*exp(-length(vViewPosition)*.012)*farSh();}', nor: 'vec2 sl=(NT(.11).gb-.5)*.8+(NT(.63).gb-.5)*1.1*exp(-length(vViewPosition)*.02)+(NT(2.3).gb-.5)*.7*exp(-length(vViewPosition)*.08)+(sd.rg-.5)*2.4*sf;normal=normalize(normal+(viewMatrix*vec4(sl.x,0.,sl.y,0.)).xyz);' },
@@ -74,7 +76,7 @@ diffuseColor.rgb=mix(mix(vec3(.075,.085,.05),vec3(.008,.034,.04),smoothstep(0.,2
   glass: { out: CUBE('(.09+.91*pow(1.-clamp(abs(dot(-vd,wn)),.04,1.),3.))/max(.2,opacity)') },
   // street traffic: every point of the mesh says how rough, metallic, painted and bright it is
   fleet: { fleet: 1, col: 'diffuseColor.rgb*=mix(1.,mix(.5,1.,smoothstep(.15,.7,vOP.y)),vPm.z);', rough: 'roughnessFactor=vPm.x;', metal: 'metalnessFactor=vPm.y;', out: 'outgoingLight+=vColor*vPm.w*(.35+uNight*4.);' },
-  car: { mask: 1 }, // marks its pixels so that motion blur leaves the car sharp
+  car: { mask: 1, out: EDGE }, // marks its pixels so that motion blur leaves the car sharp
 };
 // pictures with a height in them: look into the surface along the view ray (displacement), then shade its gaps (ambient occlusion)
 function relief(s, R, deep, ph) {
