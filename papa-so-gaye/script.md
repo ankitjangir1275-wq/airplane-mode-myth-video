@@ -1,6 +1,6 @@
 # Papa so gaye: asleep at the wheel
 
-Status: script only, waiting for the go-ahead. Goal: **replays and comments**. Length: about 38 s, replay loop. Cast: Papa, Mummy, Chintu, Pinky, narrator (Abhinav). Set: the family's own car at night (right-hand drive, cabin and road from `highway-trap/`), a hill road with a drop, a roadside dhaba.
+Status: approved and made. Goal: **replays and comments**. Length: about 38 s, replay loop. Cast: Papa, Mummy, Chintu, Pinky, narrator (Abhinav). Set: the family's own car at night (right-hand drive, cabin and road from `highway-trap/`), a hill road with a drop, a roadside dhaba.
 
 - **Problem:** families drive through the night and the driver says "main theek hoon".
 - **Insight:** a sleepy driver often does not know he has slept; music and cold air do not fix it.
